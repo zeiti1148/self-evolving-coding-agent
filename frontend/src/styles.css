@@ -3,8 +3,8 @@
   font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
   font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
   color-scheme: light; color: var(--ink); background: var(--canvas);
-  --canvas: #eef3f6; --surface: #ffffff; --surface-soft: #f5f8fa; --hover: #eaf1f4;
-  --ink: #203646; --muted: #526b7b; --placeholder: #627888; --line: #dbe5eb;
+  --canvas: #f6f8fa; --surface: #ffffff; --surface-soft: #f5f7f9; --hover: #edf2f5;
+  --ink: #24313b; --muted: #606f7b; --placeholder: #627888; --line: #e1e7eb;
   --accent: #087e87; --accent-hover: #06656e; --accent-soft: #e7f4f3; --accent-border: #b6deda;
   --on-accent: #ffffff; --focus: #148f9a;
   --success: #187257; --success-bg: #e9f6ef; --success-border: #c6e3d3;
@@ -13,13 +13,13 @@
   --nav-bg: #17323f; --nav-strong: #f1f7f8; --nav-text: #b8cbd4; --nav-muted: #8fa8b5;
   --nav-hover: #234654; --nav-active: #254e59; --nav-selected: #9be3df; --nav-line: #32515e;
   --code-bg: #192e3c; --code-ink: #e1edf3; --code-muted: #b0c3ce; --code-line: #38515f; --code-warning: #efd39b;
-  --panel-shadow: 0 4px 18px #213f5110; --button-shadow: #087e8726;
+  --panel-shadow: none; --button-shadow: #087e8726;
   --source-existing-bg: #f0f4fb; --source-existing-border: #bdcde4; --source-existing-ink: #365b88;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #101c25; --surface: #192a36; --surface-soft: #1e313e; --hover: #283f4c;
-  --ink: #e5eef3; --muted: #aec2ce; --placeholder: #90a6b3; --line: #354a57;
+  --canvas: #11181f; --surface: #19232d; --surface-soft: #202c37; --hover: #293845;
+  --ink: #e5eef3; --muted: #b3bdc6; --placeholder: #90a6b3; --line: #35434f;
   --accent: #7ad8d4; --accent-hover: #9ae6e1; --accent-soft: #203f46; --accent-border: #40666d;
   --on-accent: #12343b; --focus: #7ad8d4;
   --success: #8ed6b5; --success-bg: #203e37; --success-border: #3f6656;
@@ -28,7 +28,7 @@
   --nav-bg: #12232d; --nav-strong: #edf6fa; --nav-text: #b0c5d0; --nav-muted: #8da5b3;
   --nav-hover: #1d3541; --nav-active: #24454e; --nav-selected: #9be3df; --nav-line: #304651;
   --code-bg: #11212c; --code-ink: #e1edf3; --code-muted: #b0c3ce; --code-line: #354b59; --code-warning: #efd39b;
-  --panel-shadow: 0 5px 20px #0000001f; --button-shadow: #00000026;
+  --panel-shadow: none; --button-shadow: #00000026;
   --source-existing-bg: #223247; --source-existing-border: #4c6686; --source-existing-ink: #b5d1f3;
 }
 

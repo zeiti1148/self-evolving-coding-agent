@@ -16,6 +16,7 @@ const router = createRouter({ history: createWebHashHistory(), routes: [
   { path: '/tasks/:taskId/tests', component: TestSourceView, meta: { title: '测试源码' } },
   { path: '/tasks/:taskId/changes', component: CodeDiffView, meta: { title: '代码对比' } },
   { path: '/experiences', component: ExperiencesView, meta: { title: '经验记录' } },
+  { path: '/experiments/transfer', component: () => import('./views/TransferExperimentView.vue'), meta: { title: '迁移实验', experimentSnapshot: true } },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ], scrollBehavior: (to, from, savedPosition) => {
   if (savedPosition) return savedPosition
