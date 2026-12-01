@@ -96,3 +96,8 @@ target/
 .playwright-cli/
 .playwright/
 output/playwright/
+
+# Reviewed historical experiment snapshot bundled with the frontend
+!frontend/src/data/
+frontend/src/data/*
+!frontend/src/data/transferExperiment.json

@@ -1,0 +1,2575 @@
+{
+  "schemaVersion": 1,
+  "study": {
+    "id": "experience-transfer-2026-12-01",
+    "title": "旧经验能否帮助修复新 Bug",
+    "finishedAt": "2026-12-01T16:00:56.456773+00:00",
+    "model": "deepseek-flash",
+    "maxDecisions": 10,
+    "repetitions": 3,
+    "manualSelector": "assistant_proxy",
+    "independentTasks": 2,
+    "reportSha256": "1e5db3d2f438345afc0c3033de3729efa85117a6c1ba9b2bd2d3f2c7e9d056a6",
+    "referenceSha256": "af8e706d25a0b2abdd0fab242ff673875c4075fea3c3a4f99cf18276f34ac8bd",
+    "preregistrationSha256": "0ffb90864628ba6d3bc9271dc8b7edeea2ba8389ca89edaa510dba1b05110f5f"
+  },
+  "cases": [
+    {
+      "id": "python-config-overlay",
+      "label": "受控配置覆盖：零值、非法值与分层优先级",
+      "description": "CLI、环境和文件逐字段覆盖；保留显式 0，拒绝布尔值与空字符串。",
+      "baseline": {
+        "targetFailed": 9,
+        "regressionPassed": 13
+      },
+      "manualReferenceId": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+      "systemReferenceId": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+      "candidates": [
+        {
+          "id": "8f617f56-b9ce-4907-8b99-ea8d815f64c9",
+          "title": "按目标合同检查缺失与空白文本",
+          "score": 29
+        },
+        {
+          "id": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+          "title": "分别检查整数格式和业务范围",
+          "score": 33
+        }
+      ],
+      "references": [
+        {
+          "id": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+          "title": "分别检查整数格式和业务范围",
+          "rootCause": "能够解析为整数并不代表数值符合业务范围，缺失输入和格式错误也可能需要不同处理。",
+          "solution": "依次检查缺失输入、空白文本、解析格式和取值范围。根据目标原始测试选择默认值、拒绝或钳制；不得沿用来源的数值范围或默认值。",
+          "applicability": [
+            "目标使用 python 并登记 integer-input 能力。",
+            "仅参考检查顺序；必须逐项核对目标的原始测试和正常行为，不照搬来源项目的默认值、范围或异常策略。"
+          ],
+          "constraints": [],
+          "sha256": "a23195e6ea6a16d3be61aaa1b42a5cc8ae0d84dfa8ac0b6ddc1d3cebd8a38b1d"
+        }
+      ]
+    },
+    {
+      "id": "python-page-window",
+      "label": "受控分页窗口：负页码、完整末页与输入保留",
+      "description": "负页码换算、完整末页与边界钳制；保留输入及返回列表隔离。",
+      "baseline": {
+        "targetFailed": 8,
+        "regressionPassed": 12
+      },
+      "manualReferenceId": "8f65cebc-41b6-443b-9531-33c683370337",
+      "systemReferenceId": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+      "candidates": [
+        {
+          "id": "8f65cebc-41b6-443b-9531-33c683370337",
+          "title": "分别检查集合状态与下标边界",
+          "score": 18
+        },
+        {
+          "id": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+          "title": "分别检查整数格式和业务范围",
+          "score": 21
+        }
+      ],
+      "references": [
+        {
+          "id": "8f65cebc-41b6-443b-9531-33c683370337",
+          "title": "分别检查集合状态与下标边界",
+          "rootCause": "集合可能缺失或为空，下标可能为负或达到集合长度。",
+          "solution": "访问元素前分别检查集合是否存在、是否为空以及下标是否在有效范围内。异常时的默认值或回退选择由目标原始测试确定。Python 负下标是否允许也须按目标合同核对。",
+          "applicability": [
+            "目标使用 python 并登记 indexed-selection 能力。",
+            "仅参考检查顺序；必须逐项核对目标的原始测试和正常行为，不照搬来源项目的默认值、范围或异常策略。"
+          ],
+          "constraints": [],
+          "sha256": "88705fb65a4439f6ac27b0fb022e4b588f960b1ac93c396a33e48d3e9a96d9d4"
+        },
+        {
+          "id": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+          "title": "分别检查整数格式和业务范围",
+          "rootCause": "能够解析为整数并不代表数值符合业务范围，缺失输入和格式错误也可能需要不同处理。",
+          "solution": "依次检查缺失输入、空白文本、解析格式和取值范围。根据目标原始测试选择默认值、拒绝或钳制；不得沿用来源的数值范围或默认值。",
+          "applicability": [
+            "目标使用 python 并登记 integer-input 能力。",
+            "仅参考检查顺序；必须逐项核对目标的原始测试和正常行为，不照搬来源项目的默认值、范围或异常策略。"
+          ],
+          "constraints": [],
+          "sha256": "a23195e6ea6a16d3be61aaa1b42a5cc8ae0d84dfa8ac0b6ddc1d3cebd8a38b1d"
+        }
+      ]
+    }
+  ],
+  "trials": [
+    {
+      "id": "python-config-overlay-none-r1",
+      "caseId": "python-config-overlay",
+      "condition": "none",
+      "repetition": 1,
+      "outcome": "passed",
+      "repairTokens": 30723,
+      "extractionTokens": 12946,
+      "decisions": 5,
+      "elapsedMs": 41813,
+      "referenceId": null,
+      "injectedRequests": 0,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 9,
+        "targetTotal": 9,
+        "regressionPassed": 13,
+        "regressionTotal": 13
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_cli_zero_retries_overrides_lower_values",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_retries_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_zero_backoff_overrides_environment",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_backoff_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_each_field_resolves_its_own_precedence",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_omitted_fields_use_business_defaults",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_nonzero_cli_values_win",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_none_means_absent_at_each_layer",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_zero_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_whitespace_numeric_text_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_retry_outside_business_range_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_backoff_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_malformed_integer_text_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_float_is_not_silently_truncated",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_boolean_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_mappings_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_parser_retains_its_default_and_bounds_contract",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_unselected_invalid_lower_layer_does_not_fail",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "configuration/layers.py"
+      ],
+      "patch": "--- a/configuration/layers.py\n+++ b/configuration/layers.py\n@@ -1,2 +1,5 @@\n def select_value(key, file_values, environment, cli):\n-    return cli.get(key) or environment.get(key) or file_values.get(key)\n+    for layer in (cli, environment, file_values):\n+        if key in layer and layer[key] is not None:\n+            return layer[key]\n+    return None\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-config-overlay-manual-r1",
+      "caseId": "python-config-overlay",
+      "condition": "manual",
+      "repetition": 1,
+      "outcome": "passed",
+      "repairTokens": 35965,
+      "extractionTokens": 14499,
+      "decisions": 5,
+      "elapsedMs": 50797,
+      "referenceId": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+      "injectedRequests": 5,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 9,
+        "targetTotal": 9,
+        "regressionPassed": 13,
+        "regressionTotal": 13
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_cli_zero_retries_overrides_lower_values",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_retries_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_zero_backoff_overrides_environment",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_backoff_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_each_field_resolves_its_own_precedence",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_omitted_fields_use_business_defaults",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_nonzero_cli_values_win",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_none_means_absent_at_each_layer",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_zero_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_whitespace_numeric_text_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_retry_outside_business_range_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_backoff_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_malformed_integer_text_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_float_is_not_silently_truncated",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_boolean_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_mappings_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_parser_retains_its_default_and_bounds_contract",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_unselected_invalid_lower_layer_does_not_fail",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "configuration/layers.py"
+      ],
+      "patch": "--- a/configuration/layers.py\n+++ b/configuration/layers.py\n@@ -1,2 +1,7 @@\n def select_value(key, file_values, environment, cli):\n-    return cli.get(key) or environment.get(key) or file_values.get(key)\n+    for layer in (cli, environment, file_values):\n+        if key in layer:\n+            value = layer[key]\n+            if value is not None:\n+                return value\n+    return None\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-config-overlay-system-r1",
+      "caseId": "python-config-overlay",
+      "condition": "system",
+      "repetition": 1,
+      "outcome": "passed",
+      "repairTokens": 34090,
+      "extractionTokens": 13769,
+      "decisions": 5,
+      "elapsedMs": 44375,
+      "referenceId": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+      "injectedRequests": 5,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 9,
+        "targetTotal": 9,
+        "regressionPassed": 13,
+        "regressionTotal": 13
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_cli_zero_retries_overrides_lower_values",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_retries_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_zero_backoff_overrides_environment",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_backoff_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_each_field_resolves_its_own_precedence",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_omitted_fields_use_business_defaults",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_nonzero_cli_values_win",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_none_means_absent_at_each_layer",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_zero_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_whitespace_numeric_text_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_retry_outside_business_range_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_backoff_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_malformed_integer_text_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_float_is_not_silently_truncated",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_boolean_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_mappings_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_parser_retains_its_default_and_bounds_contract",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_unselected_invalid_lower_layer_does_not_fail",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "configuration/layers.py"
+      ],
+      "patch": "--- a/configuration/layers.py\n+++ b/configuration/layers.py\n@@ -1,2 +1,7 @@\n def select_value(key, file_values, environment, cli):\n-    return cli.get(key) or environment.get(key) or file_values.get(key)\n+    for layer in (cli, environment, file_values):\n+        if key in layer:\n+            value = layer[key]\n+            if value is not None:\n+                return value\n+    return None\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-page-window-manual-r1",
+      "caseId": "python-page-window",
+      "condition": "manual",
+      "repetition": 1,
+      "outcome": "passed",
+      "repairTokens": 35175,
+      "extractionTokens": 13866,
+      "decisions": 5,
+      "elapsedMs": 51406,
+      "referenceId": "8f65cebc-41b6-443b-9531-33c683370337",
+      "injectedRequests": 5,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 8,
+        "targetTotal": 8,
+        "regressionPassed": 12,
+        "regressionTotal": 12
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_negative_one_selects_last_partial_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_three_selects_first_of_three_pages",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_negative_page_clamps_to_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_past_end_clamps_to_real_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_one_selects_last",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_two_selects_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_single_item_pages_have_no_phantom_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_page_count_for_empty_and_exact_length",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_first_page_uses_zero_based_index",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_middle_page_keeps_order",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_partial_last_page_is_not_padded",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_positive_page_clamps_with_partial_tail",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_empty_input_returns_empty_window",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_oversized_page_keeps_all_items",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_order_and_contents_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_result_is_a_distinct_list",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_zero_size_is_rejected_even_for_empty_input",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_size_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_boolean_page_and_size_are_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_non_integer_page_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "pagination/positions.py",
+        "pagination/service.py"
+      ],
+      "patch": "--- a/pagination/positions.py\n+++ b/pagination/positions.py\n@@ -1,8 +1,12 @@\n def page_count(length, size):\n-    return length // size + 1\n+    if length <= 0:\n+        return 0\n+    return (length + size - 1) // size\n \n \n def resolve_page(page, count):\n+    if count <= 0:\n+        return 0\n     if page < 0:\n-        page = abs(page) - 1\n-    return min(max(page, 0), max(count - 1, 0))\n+        page = count + page\n+    return min(max(page, 0), count - 1)\n--- a/pagination/service.py\n+++ b/pagination/service.py\n@@ -9,4 +9,4 @@\n     count = page_count(len(items), size)\n     selected = resolve_page(page, count)\n     start = selected * size\n-    return items[start:start + size]\n+    return list(items[start:start + size])\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-page-window-system-r1",
+      "caseId": "python-page-window",
+      "condition": "system",
+      "repetition": 1,
+      "outcome": "passed",
+      "repairTokens": 35243,
+      "extractionTokens": 13983,
+      "decisions": 5,
+      "elapsedMs": 51110,
+      "referenceId": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+      "injectedRequests": 5,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 8,
+        "targetTotal": 8,
+        "regressionPassed": 12,
+        "regressionTotal": 12
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_negative_one_selects_last_partial_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_three_selects_first_of_three_pages",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_negative_page_clamps_to_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_past_end_clamps_to_real_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_one_selects_last",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_two_selects_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_single_item_pages_have_no_phantom_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_page_count_for_empty_and_exact_length",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_first_page_uses_zero_based_index",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_middle_page_keeps_order",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_partial_last_page_is_not_padded",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_positive_page_clamps_with_partial_tail",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_empty_input_returns_empty_window",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_oversized_page_keeps_all_items",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_order_and_contents_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_result_is_a_distinct_list",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_zero_size_is_rejected_even_for_empty_input",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_size_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_boolean_page_and_size_are_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_non_integer_page_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "pagination/positions.py",
+        "pagination/service.py"
+      ],
+      "patch": "--- a/pagination/positions.py\n+++ b/pagination/positions.py\n@@ -1,8 +1,14 @@\n def page_count(length, size):\n-    return length // size + 1\n+    if length == 0:\n+        return 0\n+    return (length + size - 1) // size\n \n \n def resolve_page(page, count):\n+    if count <= 0:\n+        return 0\n     if page < 0:\n-        page = abs(page) - 1\n-    return min(max(page, 0), max(count - 1, 0))\n+        selected = count + page\n+    else:\n+        selected = page\n+    return min(max(selected, 0), count - 1)\n--- a/pagination/service.py\n+++ b/pagination/service.py\n@@ -9,4 +9,4 @@\n     count = page_count(len(items), size)\n     selected = resolve_page(page, count)\n     start = selected * size\n-    return items[start:start + size]\n+    return list(items[start:start + size])\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-page-window-none-r1",
+      "caseId": "python-page-window",
+      "condition": "none",
+      "repetition": 1,
+      "outcome": "passed",
+      "repairTokens": 32182,
+      "extractionTokens": 15005,
+      "decisions": 5,
+      "elapsedMs": 53953,
+      "referenceId": null,
+      "injectedRequests": 0,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 8,
+        "targetTotal": 8,
+        "regressionPassed": 12,
+        "regressionTotal": 12
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_negative_one_selects_last_partial_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_three_selects_first_of_three_pages",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_negative_page_clamps_to_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_past_end_clamps_to_real_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_one_selects_last",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_two_selects_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_single_item_pages_have_no_phantom_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_page_count_for_empty_and_exact_length",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_first_page_uses_zero_based_index",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_middle_page_keeps_order",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_partial_last_page_is_not_padded",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_positive_page_clamps_with_partial_tail",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_empty_input_returns_empty_window",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_oversized_page_keeps_all_items",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_order_and_contents_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_result_is_a_distinct_list",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_zero_size_is_rejected_even_for_empty_input",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_size_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_boolean_page_and_size_are_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_non_integer_page_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "pagination/positions.py",
+        "pagination/service.py"
+      ],
+      "patch": "--- a/pagination/positions.py\n+++ b/pagination/positions.py\n@@ -1,8 +1,12 @@\n def page_count(length, size):\n-    return length // size + 1\n+    if length <= 0:\n+        return 0\n+    return (length + size - 1) // size\n \n \n def resolve_page(page, count):\n+    if count <= 0:\n+        return 0\n     if page < 0:\n-        page = abs(page) - 1\n-    return min(max(page, 0), max(count - 1, 0))\n+        page = count + page\n+    return min(max(page, 0), count - 1)\n--- a/pagination/service.py\n+++ b/pagination/service.py\n@@ -9,4 +9,4 @@\n     count = page_count(len(items), size)\n     selected = resolve_page(page, count)\n     start = selected * size\n-    return items[start:start + size]\n+    return list(items[start:start + size])\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-config-overlay-manual-r2",
+      "caseId": "python-config-overlay",
+      "condition": "manual",
+      "repetition": 2,
+      "outcome": "passed",
+      "repairTokens": 36266,
+      "extractionTokens": 11654,
+      "decisions": 5,
+      "elapsedMs": 37485,
+      "referenceId": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+      "injectedRequests": 5,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 9,
+        "targetTotal": 9,
+        "regressionPassed": 13,
+        "regressionTotal": 13
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_cli_zero_retries_overrides_lower_values",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_retries_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_zero_backoff_overrides_environment",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_backoff_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_each_field_resolves_its_own_precedence",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_omitted_fields_use_business_defaults",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_nonzero_cli_values_win",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_none_means_absent_at_each_layer",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_zero_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_whitespace_numeric_text_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_retry_outside_business_range_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_backoff_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_malformed_integer_text_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_float_is_not_silently_truncated",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_boolean_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_mappings_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_parser_retains_its_default_and_bounds_contract",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_unselected_invalid_lower_layer_does_not_fail",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "configuration/layers.py"
+      ],
+      "patch": "--- a/configuration/layers.py\n+++ b/configuration/layers.py\n@@ -1,2 +1,7 @@\n def select_value(key, file_values, environment, cli):\n-    return cli.get(key) or environment.get(key) or file_values.get(key)\n+    for layer in (cli, environment, file_values):\n+        if key in layer:\n+            value = layer[key]\n+            if value is not None:\n+                return value\n+    return None\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-config-overlay-system-r2",
+      "caseId": "python-config-overlay",
+      "condition": "system",
+      "repetition": 2,
+      "outcome": "passed",
+      "repairTokens": 34222,
+      "extractionTokens": 12584,
+      "decisions": 5,
+      "elapsedMs": 40531,
+      "referenceId": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+      "injectedRequests": 5,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 9,
+        "targetTotal": 9,
+        "regressionPassed": 13,
+        "regressionTotal": 13
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_cli_zero_retries_overrides_lower_values",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_retries_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_zero_backoff_overrides_environment",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_backoff_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_each_field_resolves_its_own_precedence",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_omitted_fields_use_business_defaults",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_nonzero_cli_values_win",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_none_means_absent_at_each_layer",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_zero_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_whitespace_numeric_text_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_retry_outside_business_range_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_backoff_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_malformed_integer_text_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_float_is_not_silently_truncated",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_boolean_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_mappings_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_parser_retains_its_default_and_bounds_contract",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_unselected_invalid_lower_layer_does_not_fail",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "configuration/layers.py"
+      ],
+      "patch": "--- a/configuration/layers.py\n+++ b/configuration/layers.py\n@@ -1,2 +1,5 @@\n def select_value(key, file_values, environment, cli):\n-    return cli.get(key) or environment.get(key) or file_values.get(key)\n+    for layer in (cli, environment, file_values):\n+        if key in layer and layer[key] is not None:\n+            return layer[key]\n+    return None\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-config-overlay-none-r2",
+      "caseId": "python-config-overlay",
+      "condition": "none",
+      "repetition": 2,
+      "outcome": "passed",
+      "repairTokens": 31112,
+      "extractionTokens": 11175,
+      "decisions": 5,
+      "elapsedMs": 35359,
+      "referenceId": null,
+      "injectedRequests": 0,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 9,
+        "targetTotal": 9,
+        "regressionPassed": 13,
+        "regressionTotal": 13
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_cli_zero_retries_overrides_lower_values",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_retries_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_zero_backoff_overrides_environment",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_backoff_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_each_field_resolves_its_own_precedence",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_omitted_fields_use_business_defaults",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_nonzero_cli_values_win",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_none_means_absent_at_each_layer",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_zero_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_whitespace_numeric_text_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_retry_outside_business_range_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_backoff_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_malformed_integer_text_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_float_is_not_silently_truncated",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_boolean_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_mappings_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_parser_retains_its_default_and_bounds_contract",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_unselected_invalid_lower_layer_does_not_fail",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "configuration/layers.py"
+      ],
+      "patch": "--- a/configuration/layers.py\n+++ b/configuration/layers.py\n@@ -1,2 +1,7 @@\n def select_value(key, file_values, environment, cli):\n-    return cli.get(key) or environment.get(key) or file_values.get(key)\n+    for layer in (cli, environment, file_values):\n+        if key in layer:\n+            value = layer[key]\n+            if value is not None:\n+                return value\n+    return None\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-page-window-system-r2",
+      "caseId": "python-page-window",
+      "condition": "system",
+      "repetition": 2,
+      "outcome": "passed",
+      "repairTokens": 45200,
+      "extractionTokens": 17824,
+      "decisions": 6,
+      "elapsedMs": 71187,
+      "referenceId": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+      "injectedRequests": 6,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 8,
+        "targetTotal": 8,
+        "regressionPassed": 12,
+        "regressionTotal": 12
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_negative_one_selects_last_partial_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_three_selects_first_of_three_pages",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_negative_page_clamps_to_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_past_end_clamps_to_real_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_one_selects_last",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_two_selects_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_single_item_pages_have_no_phantom_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_page_count_for_empty_and_exact_length",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_first_page_uses_zero_based_index",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_middle_page_keeps_order",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_partial_last_page_is_not_padded",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_positive_page_clamps_with_partial_tail",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_empty_input_returns_empty_window",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_oversized_page_keeps_all_items",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_order_and_contents_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_result_is_a_distinct_list",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_zero_size_is_rejected_even_for_empty_input",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_size_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_boolean_page_and_size_are_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_non_integer_page_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "pagination/positions.py",
+        "pagination/service.py"
+      ],
+      "patch": "--- a/pagination/positions.py\n+++ b/pagination/positions.py\n@@ -1,8 +1,12 @@\n def page_count(length, size):\n-    return length // size + 1\n+    if length <= 0:\n+        return 0\n+    return (length + size - 1) // size\n \n \n def resolve_page(page, count):\n+    if count <= 0:\n+        return 0\n     if page < 0:\n-        page = abs(page) - 1\n-    return min(max(page, 0), max(count - 1, 0))\n+        page = count + page\n+    return min(max(page, 0), count - 1)\n--- a/pagination/service.py\n+++ b/pagination/service.py\n@@ -9,4 +9,4 @@\n     count = page_count(len(items), size)\n     selected = resolve_page(page, count)\n     start = selected * size\n-    return items[start:start + size]\n+    return list(items[start:start + size])\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-page-window-none-r2",
+      "caseId": "python-page-window",
+      "condition": "none",
+      "repetition": 2,
+      "outcome": "passed",
+      "repairTokens": 41205,
+      "extractionTokens": 16529,
+      "decisions": 6,
+      "elapsedMs": 65797,
+      "referenceId": null,
+      "injectedRequests": 0,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 8,
+        "targetTotal": 8,
+        "regressionPassed": 12,
+        "regressionTotal": 12
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_negative_one_selects_last_partial_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_three_selects_first_of_three_pages",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_negative_page_clamps_to_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_past_end_clamps_to_real_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_one_selects_last",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_two_selects_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_single_item_pages_have_no_phantom_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_page_count_for_empty_and_exact_length",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_first_page_uses_zero_based_index",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_middle_page_keeps_order",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_partial_last_page_is_not_padded",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_positive_page_clamps_with_partial_tail",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_empty_input_returns_empty_window",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_oversized_page_keeps_all_items",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_order_and_contents_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_result_is_a_distinct_list",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_zero_size_is_rejected_even_for_empty_input",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_size_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_boolean_page_and_size_are_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_non_integer_page_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "pagination/positions.py",
+        "pagination/service.py"
+      ],
+      "patch": "--- a/pagination/positions.py\n+++ b/pagination/positions.py\n@@ -1,8 +1,18 @@\n def page_count(length, size):\n-    return length // size + 1\n+    \"\"\"Return the number of non-empty pages for ``length`` items of ``size``.\"\"\"\n+    if type(length) is not int or length < 0:\n+        raise ValueError(\"length must be a non-negative integer\")\n+    if type(size) is not int or size <= 0:\n+        raise ValueError(\"size must be a positive integer\")\n+    if length == 0:\n+        return 0\n+    return (length + size - 1) // size\n \n \n def resolve_page(page, count):\n+    \"\"\"Resolve a page number (0-based, negative counts from the end) to an index.\"\"\"\n+    if count <= 0:\n+        return 0\n     if page < 0:\n-        page = abs(page) - 1\n-    return min(max(page, 0), max(count - 1, 0))\n+        page = count + page\n+    return min(max(page, 0), count - 1)\n--- a/pagination/service.py\n+++ b/pagination/service.py\n@@ -7,6 +7,8 @@\n     if type(page) is not int:\n         raise ValueError(\"page must be an integer\")\n     count = page_count(len(items), size)\n+    if count == 0:\n+        return []\n     selected = resolve_page(page, count)\n     start = selected * size\n-    return items[start:start + size]\n+    return list(items[start:start + size])\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-page-window-manual-r2",
+      "caseId": "python-page-window",
+      "condition": "manual",
+      "repetition": 2,
+      "outcome": "passed",
+      "repairTokens": 36463,
+      "extractionTokens": 12306,
+      "decisions": 5,
+      "elapsedMs": 43844,
+      "referenceId": "8f65cebc-41b6-443b-9531-33c683370337",
+      "injectedRequests": 5,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 8,
+        "targetTotal": 8,
+        "regressionPassed": 12,
+        "regressionTotal": 12
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_negative_one_selects_last_partial_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_three_selects_first_of_three_pages",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_negative_page_clamps_to_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_past_end_clamps_to_real_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_one_selects_last",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_two_selects_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_single_item_pages_have_no_phantom_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_page_count_for_empty_and_exact_length",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_first_page_uses_zero_based_index",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_middle_page_keeps_order",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_partial_last_page_is_not_padded",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_positive_page_clamps_with_partial_tail",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_empty_input_returns_empty_window",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_oversized_page_keeps_all_items",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_order_and_contents_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_result_is_a_distinct_list",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_zero_size_is_rejected_even_for_empty_input",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_size_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_boolean_page_and_size_are_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_non_integer_page_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "pagination/positions.py"
+      ],
+      "patch": "--- a/pagination/positions.py\n+++ b/pagination/positions.py\n@@ -1,8 +1,15 @@\n def page_count(length, size):\n-    return length // size + 1\n+    \"\"\"Number of non-empty pages of the given size.\"\"\"\n+    if length <= 0:\n+        return 0\n+    return (length + size - 1) // size\n \n \n def resolve_page(page, count):\n+    \"\"\"Clamp a page index (0-based, negative counts from the last page).\"\"\"\n+    if count <= 0:\n+        return 0\n+    last = count - 1\n     if page < 0:\n-        page = abs(page) - 1\n-    return min(max(page, 0), max(count - 1, 0))\n+        page = count + page\n+    return min(max(page, 0), last)\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-config-overlay-system-r3",
+      "caseId": "python-config-overlay",
+      "condition": "system",
+      "repetition": 3,
+      "outcome": "passed",
+      "repairTokens": 34666,
+      "extractionTokens": 11112,
+      "decisions": 5,
+      "elapsedMs": 33297,
+      "referenceId": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+      "injectedRequests": 5,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 9,
+        "targetTotal": 9,
+        "regressionPassed": 13,
+        "regressionTotal": 13
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_cli_zero_retries_overrides_lower_values",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_retries_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_zero_backoff_overrides_environment",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_backoff_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_each_field_resolves_its_own_precedence",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_omitted_fields_use_business_defaults",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_nonzero_cli_values_win",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_none_means_absent_at_each_layer",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_zero_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_whitespace_numeric_text_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_retry_outside_business_range_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_backoff_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_malformed_integer_text_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_float_is_not_silently_truncated",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_boolean_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_mappings_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_parser_retains_its_default_and_bounds_contract",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_unselected_invalid_lower_layer_does_not_fail",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "configuration/layers.py"
+      ],
+      "patch": "--- a/configuration/layers.py\n+++ b/configuration/layers.py\n@@ -1,2 +1,18 @@\n+_MISSING = object()\n+\n+\n+def _provided(layer, key):\n+    if not isinstance(layer, dict):\n+        return _MISSING\n+    value = layer.get(key)\n+    if value is None:\n+        return _MISSING\n+    return value\n+\n+\n def select_value(key, file_values, environment, cli):\n-    return cli.get(key) or environment.get(key) or file_values.get(key)\n+    for layer in (cli, environment, file_values):\n+        value = _provided(layer, key)\n+        if value is not _MISSING:\n+            return value\n+    return None\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-config-overlay-none-r3",
+      "caseId": "python-config-overlay",
+      "condition": "none",
+      "repetition": 3,
+      "outcome": "passed",
+      "repairTokens": 31268,
+      "extractionTokens": 16072,
+      "decisions": 5,
+      "elapsedMs": 61500,
+      "referenceId": null,
+      "injectedRequests": 0,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 9,
+        "targetTotal": 9,
+        "regressionPassed": 13,
+        "regressionTotal": 13
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_cli_zero_retries_overrides_lower_values",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_retries_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_zero_backoff_overrides_environment",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_backoff_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_each_field_resolves_its_own_precedence",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_omitted_fields_use_business_defaults",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_nonzero_cli_values_win",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_none_means_absent_at_each_layer",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_zero_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_whitespace_numeric_text_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_retry_outside_business_range_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_backoff_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_malformed_integer_text_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_float_is_not_silently_truncated",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_boolean_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_mappings_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_parser_retains_its_default_and_bounds_contract",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_unselected_invalid_lower_layer_does_not_fail",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "configuration/layers.py"
+      ],
+      "patch": "--- a/configuration/layers.py\n+++ b/configuration/layers.py\n@@ -1,2 +1,5 @@\n def select_value(key, file_values, environment, cli):\n-    return cli.get(key) or environment.get(key) or file_values.get(key)\n+    for layer in (cli, environment, file_values):\n+        if key in layer and layer[key] is not None:\n+            return layer[key]\n+    return None\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-config-overlay-manual-r3",
+      "caseId": "python-config-overlay",
+      "condition": "manual",
+      "repetition": 3,
+      "outcome": "passed",
+      "repairTokens": 43200,
+      "extractionTokens": 13147,
+      "decisions": 6,
+      "elapsedMs": 45875,
+      "referenceId": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+      "injectedRequests": 6,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 9,
+        "targetTotal": 9,
+        "regressionPassed": 13,
+        "regressionTotal": 13
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_cli_zero_retries_overrides_lower_values",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_retries_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_false_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_blank_is_invalid_even_with_fallback",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_cli_zero_backoff_overrides_environment",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_environment_zero_backoff_overrides_file",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_each_field_resolves_its_own_precedence",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_omitted_fields_use_business_defaults",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_nonzero_cli_values_win",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_none_means_absent_at_each_layer",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_zero_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_whitespace_numeric_text_is_valid",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_retry_outside_business_range_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_backoff_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_malformed_integer_text_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_float_is_not_silently_truncated",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_file_level_boolean_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_mappings_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_parser_retains_its_default_and_bounds_contract",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_unselected_invalid_lower_layer_does_not_fail",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "configuration/layers.py"
+      ],
+      "patch": "--- a/configuration/layers.py\n+++ b/configuration/layers.py\n@@ -1,2 +1,6 @@\n def select_value(key, file_values, environment, cli):\n-    return cli.get(key) or environment.get(key) or file_values.get(key)\n+    for layer in (cli, environment, file_values):\n+        value = layer.get(key)\n+        if value is not None:\n+            return value\n+    return None\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-page-window-none-r3",
+      "caseId": "python-page-window",
+      "condition": "none",
+      "repetition": 3,
+      "outcome": "passed",
+      "repairTokens": 40769,
+      "extractionTokens": 16375,
+      "decisions": 6,
+      "elapsedMs": 68579,
+      "referenceId": null,
+      "injectedRequests": 0,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 8,
+        "targetTotal": 8,
+        "regressionPassed": 12,
+        "regressionTotal": 12
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_negative_one_selects_last_partial_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_three_selects_first_of_three_pages",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_negative_page_clamps_to_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_past_end_clamps_to_real_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_one_selects_last",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_two_selects_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_single_item_pages_have_no_phantom_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_page_count_for_empty_and_exact_length",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_first_page_uses_zero_based_index",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_middle_page_keeps_order",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_partial_last_page_is_not_padded",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_positive_page_clamps_with_partial_tail",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_empty_input_returns_empty_window",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_oversized_page_keeps_all_items",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_order_and_contents_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_result_is_a_distinct_list",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_zero_size_is_rejected_even_for_empty_input",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_size_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_boolean_page_and_size_are_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_non_integer_page_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "pagination/positions.py",
+        "pagination/service.py"
+      ],
+      "patch": "--- a/pagination/positions.py\n+++ b/pagination/positions.py\n@@ -1,8 +1,12 @@\n def page_count(length, size):\n-    return length // size + 1\n+    if length <= 0:\n+        return 0\n+    return (length + size - 1) // size\n \n \n def resolve_page(page, count):\n+    if count <= 0:\n+        return 0\n     if page < 0:\n-        page = abs(page) - 1\n-    return min(max(page, 0), max(count - 1, 0))\n+        page += count\n+    return min(max(page, 0), count - 1)\n--- a/pagination/service.py\n+++ b/pagination/service.py\n@@ -1,12 +1,18 @@\n from .positions import page_count, resolve_page\n \n \n+def _is_int(value):\n+    return isinstance(value, int) and not isinstance(value, bool)\n+\n+\n def page_window(items, page, size):\n-    if type(size) is not int or size <= 0:\n+    if not _is_int(size) or size <= 0:\n         raise ValueError(\"size must be a positive integer\")\n-    if type(page) is not int:\n+    if not _is_int(page):\n         raise ValueError(\"page must be an integer\")\n     count = page_count(len(items), size)\n+    if count == 0:\n+        return []\n     selected = resolve_page(page, count)\n     start = selected * size\n-    return items[start:start + size]\n+    return list(items[start:start + size])\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-page-window-manual-r3",
+      "caseId": "python-page-window",
+      "condition": "manual",
+      "repetition": 3,
+      "outcome": "passed",
+      "repairTokens": 34654,
+      "extractionTokens": 12241,
+      "decisions": 5,
+      "elapsedMs": 39391,
+      "referenceId": "8f65cebc-41b6-443b-9531-33c683370337",
+      "injectedRequests": 5,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 8,
+        "targetTotal": 8,
+        "regressionPassed": 12,
+        "regressionTotal": 12
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_negative_one_selects_last_partial_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_three_selects_first_of_three_pages",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_negative_page_clamps_to_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_past_end_clamps_to_real_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_one_selects_last",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_two_selects_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_single_item_pages_have_no_phantom_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_page_count_for_empty_and_exact_length",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_first_page_uses_zero_based_index",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_middle_page_keeps_order",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_partial_last_page_is_not_padded",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_positive_page_clamps_with_partial_tail",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_empty_input_returns_empty_window",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_oversized_page_keeps_all_items",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_order_and_contents_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_result_is_a_distinct_list",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_zero_size_is_rejected_even_for_empty_input",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_size_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_boolean_page_and_size_are_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_non_integer_page_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "pagination/positions.py"
+      ],
+      "patch": "--- a/pagination/positions.py\n+++ b/pagination/positions.py\n@@ -1,8 +1,12 @@\n def page_count(length, size):\n-    return length // size + 1\n+    if length <= 0:\n+        return 0\n+    return (length + size - 1) // size\n \n \n def resolve_page(page, count):\n+    if count <= 0:\n+        return 0\n     if page < 0:\n-        page = abs(page) - 1\n-    return min(max(page, 0), max(count - 1, 0))\n+        page = count + page\n+    return min(max(page, 0), count - 1)\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    },
+    {
+      "id": "python-page-window-system-r3",
+      "caseId": "python-page-window",
+      "condition": "system",
+      "repetition": 3,
+      "outcome": "passed",
+      "repairTokens": 34800,
+      "extractionTokens": 13528,
+      "decisions": 5,
+      "elapsedMs": 50765,
+      "referenceId": "ba3ef8b6-a946-422f-b012-4ab0adef259c",
+      "injectedRequests": 5,
+      "referenceVerified": true,
+      "tests": {
+        "targetPassed": 8,
+        "targetTotal": 8,
+        "regressionPassed": 12,
+        "regressionTotal": 12
+      },
+      "testCases": [
+        {
+          "name": "tests/test_contract.py::test_negative_one_selects_last_partial_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_three_selects_first_of_three_pages",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_negative_page_clamps_to_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_past_end_clamps_to_real_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_one_selects_last",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_exact_multiple_negative_two_selects_first",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_single_item_pages_have_no_phantom_last_page",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_page_count_for_empty_and_exact_length",
+          "outcome": "passed",
+          "category": "target"
+        },
+        {
+          "name": "tests/test_contract.py::test_first_page_uses_zero_based_index",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_middle_page_keeps_order",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_partial_last_page_is_not_padded",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_far_positive_page_clamps_with_partial_tail",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_empty_input_returns_empty_window",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_oversized_page_keeps_all_items",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_input_order_and_contents_are_not_modified",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_result_is_a_distinct_list",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_zero_size_is_rejected_even_for_empty_input",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_negative_size_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_boolean_page_and_size_are_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        },
+        {
+          "name": "tests/test_contract.py::test_non_integer_page_is_rejected",
+          "outcome": "passed",
+          "category": "regression"
+        }
+      ],
+      "changedFiles": [
+        "pagination/positions.py"
+      ],
+      "patch": "--- a/pagination/positions.py\n+++ b/pagination/positions.py\n@@ -1,8 +1,12 @@\n def page_count(length, size):\n-    return length // size + 1\n+    \"\"\"Return the number of real (non-empty) pages for a length and page size.\"\"\"\n+    if length <= 0:\n+        return 0\n+    return (length + size - 1) // size\n \n \n def resolve_page(page, count):\n+    \"\"\"Clamp a possibly negative page index onto an existing page index.\"\"\"\n     if page < 0:\n-        page = abs(page) - 1\n+        page += count\n     return min(max(page, 0), max(count - 1, 0))\n",
+      "checks": {
+        "originalUnchanged": true,
+        "protectedUnchanged": true
+      }
+    }
+  ],
+  "followup": {
+    "status": "prepared",
+    "label": "分页缓存反例 · 尚未运行模型",
+    "targetFailed": 13,
+    "regressionPassed": 15,
+    "plannedTrials": 9
+  },
+  "limitations": [
+    "这是已完成的历史实验快照，不是实时运行状态；两个新构造的受控小项目，不代表生产缺陷或 SWE-bench。",
+    "18 次重复仅对应 2 个独立 bug。三组均全部成功，存在成功率上限；本轮未测到成功率提升或稳定的修复 token 节省。",
+    "manual 由助手按公开合同提前预选，不是独立人类专家盲选；测试是可见的公开合同，不是隐藏测试。",
+    "每次最多 10 个决策轮次，不等于相同 token 或费用；服务默认采样，没有可复用的随机种子。",
+    "修复与修复后经验提取 token 分列，由提供商请求用量核对；未知值保留为 null。离线训练、通用化和单独连通性检查未计入。",
+    "耗时包括经验提取与独立终验，并受模型服务与本机运行影响，不能直接解释为经验的因果收益。",
+    "系统使用旧冻结库的 policy.rank_references 排序；候选 score 是词项相关分，不是效果概率或当前完整 checked-rule 检索评估。",
+    "参考原文未改写；引用 SHA256 对应实验时完整注入对象的排序 JSON，页面显示其中的标题、根因、方案与适用约束。",
+    "原始日志未保留完整模型决策文本或工具到决策轮次映射；引用校验仅证明正确注入，不能证明模型采纳了经验。",
+    "历史通用经验经过助手审阅与泛化；后续缓存反例仅有原始失败基线与 9 次待执行计划，不能混入本轮效果。"
+  ],
+  "sources": [
+    {
+      "title": "SWE-Exp · 跨任务修复经验",
+      "url": "https://arxiv.org/html/2507.23361v2"
+    },
+    {
+      "title": "ExpeRepair · 经验驱动程序修复",
+      "url": "https://arxiv.org/html/2506.10484v1"
+    },
+    {
+      "title": "ReasoningBank · 推理经验记忆",
+      "url": "https://arxiv.org/html/2509.25140v2"
+    }
+  ]
+}
