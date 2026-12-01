@@ -20,7 +20,8 @@ describe('completed experience transfer experiment', () => {
   })
 
   it('filters the completed ledger without changing the comparison denominator and expands actual test and diff evidence', async () => {
-    const wrapper = mount(TransferExperimentView)
+    const wrapper = mount(TransferExperimentView, { attachTo: document.body })
+    await wrapper.get('#transfer-tab-runs').trigger('click')
     expect(wrapper.findAll('[data-testid="transfer-run-row"]')).toHaveLength(18)
     const taskFilter = wrapper.get<HTMLSelectElement>('#transfer-run-case')
     const paginationOption = taskFilter.findAll('option').find(option => option.text() === '分页窗口')!
@@ -34,6 +35,12 @@ describe('completed experience transfer experiment', () => {
     expect(wrapper.get('[data-testid="transfer-run-detail"]').text()).toContain('目标测试')
     expect(wrapper.findAll('[data-testid="transfer-test-case"]')).toHaveLength(20)
     expect(wrapper.get('[data-testid="transfer-run-diff"]').text()).toContain('positions.py')
+    await wrapper.get('#transfer-tab-overview').trigger('click')
+    expect(wrapper.get('[data-testid="transfer-run-detail"]').isVisible()).toBe(false)
+    await wrapper.get('#transfer-tab-runs').trigger('click')
+    expect(wrapper.get('[data-testid="transfer-run-detail"]').isVisible()).toBe(true)
+    expect(taskFilter.element.value).toBe(paginationOption.attributes('value'))
+    expect(wrapper.get<HTMLSelectElement>('#transfer-run-condition').element.value).toBe('manual')
     const second = wrapper.findAll('[data-testid="transfer-run-row"] button')[1]!
     await second.trigger('click')
     expect(wrapper.findAll('[data-testid="transfer-run-detail"]')).toHaveLength(1)
@@ -56,6 +63,7 @@ describe('completed experience transfer experiment', () => {
 
   it('compares the references actually provided and keeps unavailable candidate text explicit', async () => {
     const wrapper = mount(TransferExperimentView)
+    await wrapper.get('#transfer-tab-references').trigger('click')
     expect(wrapper.get('.transfer-reference-text').text()).toContain('分别检查集合状态与下标边界')
     const integer = wrapper.findAll('.transfer-candidate').find(button => button.text().includes('分别检查整数格式和业务范围'))!
     await integer.trigger('click')
@@ -64,6 +72,47 @@ describe('completed experience transfer experiment', () => {
     await wrapper.get('button[aria-label="查看配置覆盖来源"]').trigger('click')
     expect(wrapper.get('.transfer-candidate:disabled').text()).toContain('未选中，未提供原文')
     expect(wrapper.get('.transfer-reference-text').text()).toContain('分别检查整数格式和业务范围')
+    wrapper.unmount()
+  })
+
+  it('starts with a focused results overview and reveals one accessible section at a time', async () => {
+    const wrapper = mount(TransferExperimentView, { attachTo: document.body })
+    expect(wrapper.findAll('[role="tab"]')).toHaveLength(4)
+    expect(wrapper.get('#transfer-tab-overview').attributes('aria-selected')).toBe('true')
+    expect(wrapper.get('#transfer-panel-overview').isVisible()).toBe(true)
+    expect(wrapper.get('#transfer-panel-references').isVisible()).toBe(false)
+    expect(wrapper.get('#transfer-panel-runs').isVisible()).toBe(false)
+    expect(wrapper.get('#transfer-panel-method').isVisible()).toBe(false)
+    expect(wrapper.get<HTMLDetailsElement>('.transfer-more-metrics').element.open).toBe(false)
+    await wrapper.get('#transfer-tab-method').trigger('click')
+    expect(wrapper.get('#transfer-panel-overview').isVisible()).toBe(false)
+    const method = wrapper.get('#transfer-panel-method')
+    expect(method.isVisible()).toBe(true)
+    expect(method.text()).toContain('已准备，未运行')
+    expect(method.text()).toContain('报告与相关研究')
+    expect(method.attributes('aria-labelledby')).toBe('transfer-tab-method')
+    expect(wrapper.get('#transfer-tab-method').attributes('aria-controls')).toBe('transfer-panel-method')
+    wrapper.unmount()
+  })
+
+  it('supports arrow, Home, and End tab navigation with roving keyboard focus', async () => {
+    const wrapper = mount(TransferExperimentView, { attachTo: document.body })
+    const overview = wrapper.get<HTMLButtonElement>('#transfer-tab-overview')
+    overview.element.focus()
+    await overview.trigger('keydown', { key: 'ArrowRight' })
+    expect(document.activeElement?.id).toBe('transfer-tab-references')
+    expect(wrapper.get('#transfer-tab-references').attributes('aria-selected')).toBe('true')
+    expect(overview.attributes('tabindex')).toBe('-1')
+    await wrapper.get('#transfer-tab-references').trigger('keydown', { key: 'End' })
+    expect(document.activeElement?.id).toBe('transfer-tab-method')
+    await wrapper.get('#transfer-tab-method').trigger('keydown', { key: 'ArrowRight' })
+    expect(document.activeElement?.id).toBe('transfer-tab-overview')
+    await overview.trigger('keydown', { key: 'ArrowLeft' })
+    expect(document.activeElement?.id).toBe('transfer-tab-method')
+    await wrapper.get('#transfer-tab-method').trigger('keydown', { key: 'Home' })
+    expect(document.activeElement?.id).toBe('transfer-tab-overview')
+    expect(overview.attributes('tabindex')).toBe('0')
+    expect(wrapper.findAll('[role="tabpanel"]').filter(panel => panel.isVisible())).toHaveLength(1)
     wrapper.unmount()
   })
 })

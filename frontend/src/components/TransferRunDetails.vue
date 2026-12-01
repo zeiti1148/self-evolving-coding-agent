@@ -21,6 +21,39 @@ const patchClass = (line: string) => line.startsWith('+++') || line.startsWith('
 </template>
 
 <style scoped>
-.transfer-run-detail { background: var(--surface-soft); padding: 22px; min-width: 0; }.transfer-detail-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }.transfer-detail-heading h3 { font-size: 14px; }.transfer-detail-heading code { color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }.transfer-check-summary { display: flex; flex-wrap: wrap; gap: 20px 30px; margin: 18px 0; }.transfer-check-summary dt { font-size: 10px; color: var(--muted); }.transfer-check-summary dd { margin: 5px 0 0; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }.transfer-reference-receipt,.transfer-integrity { font-size: 11px; line-height: 1.9; color: var(--muted); overflow-wrap: anywhere; margin: 7px 0; }.transfer-test-list { margin: 20px 0; }.transfer-test-list h4,.transfer-patch h4 { margin: 0; font-size: 12px; font-weight: 600; }.transfer-test-list ul { padding: 0; margin: 12px 0 0; list-style: none; display: grid; gap: 5px; max-height: 260px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); padding: 8px 12px; }.transfer-test-list li { display: grid; grid-template-columns: 29px 29px minmax(0,1fr); gap: 10px; padding: 5px 0; font-size: 10px; align-items: start; }.transfer-test-outcome { color: var(--success); }.transfer-test-not-passed { color: var(--danger); }.transfer-test-category { color: var(--muted); }.transfer-test-list code { font-size: 10px; overflow-wrap: anywhere; }.transfer-patch { min-width: 0; border: 1px solid var(--code-line); border-radius: 8px; background: var(--code-bg); color: var(--code-ink); overflow: hidden; }.transfer-patch-heading { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 15px 16px 4px; }.transfer-patch-heading > span,.transfer-patch > p { color: var(--code-muted); font-size: 10px; }.transfer-patch > p { padding: 0 16px 12px; border-bottom: 1px solid var(--code-line); overflow-wrap: anywhere; }.transfer-patch pre { max-height: 400px; margin: 0; padding: 15px 16px; font-size: 11px; line-height: 1.8; overflow: auto; overscroll-behavior: contain; tab-size: 4; }.patch-add { color: #9cddb8; }.patch-remove { color: #ffb3b9; }.patch-file { color: var(--code-ink); font-weight: 600; }.patch-location { color: #9ddbe6; }.transfer-detail-limit { color: var(--muted); font-size: 10px; line-height: 1.85; margin-top: 14px; }
-@media (max-width: 680px) { .transfer-run-detail { padding: 16px 10px; }.transfer-check-summary { gap: 14px 22px; }.transfer-test-list ul { padding: 8px; }.transfer-test-list li { gap: 5px; grid-template-columns: 26px 26px minmax(0,1fr); }.transfer-patch pre { font-size: 10px; padding: 12px; }.transfer-patch-heading { padding: 12px 12px 4px; }.transfer-patch > p { padding-left: 12px; padding-right: 12px; } }
+.transfer-run-detail { min-width: 0; padding: 28px; background: var(--surface-soft); font-size: 14px; line-height: 1.8; }
+.transfer-detail-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.transfer-detail-heading h3 { font-size: 16px; }
+.transfer-detail-heading code { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.transfer-check-summary { display: flex; flex-wrap: wrap; gap: 24px 40px; margin: 28px 0; }
+.transfer-check-summary dt { color: var(--muted); font-size: 12px; }
+.transfer-check-summary dd { margin: 8px 0 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.transfer-reference-receipt,.transfer-integrity { color: var(--muted); font-size: 13px; line-height: 1.9; overflow-wrap: anywhere; margin: 12px 0; }
+.transfer-test-list { margin: 28px 0; }
+.transfer-test-list h4,.transfer-patch h4 { margin: 0; font-size: 14px; font-weight: 600; }
+.transfer-test-list ul { display: grid; gap: 6px; max-height: 320px; overflow: auto; overscroll-behavior: contain; list-style: none; padding: 12px 16px; margin: 16px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.transfer-test-list li { display: grid; grid-template-columns: 32px 32px minmax(0,1fr); gap: 12px; align-items: start; padding: 7px 0; font-size: 12px; }
+.transfer-test-outcome { color: var(--success); }
+.transfer-test-not-passed { color: var(--danger); }
+.transfer-test-category { color: var(--muted); }
+.transfer-test-list code { font-size: 12px; overflow-wrap: anywhere; }
+.transfer-patch { min-width: 0; overflow: hidden; border: 1px solid var(--code-line); border-radius: 8px; background: var(--code-bg); color: var(--code-ink); }
+.transfer-patch-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 20px 20px 8px; }
+.transfer-patch-heading > span,.transfer-patch > p { color: var(--code-muted); font-size: 12px; }
+.transfer-patch > p { overflow-wrap: anywhere; padding: 0 20px 16px; border-bottom: 1px solid var(--code-line); }
+.transfer-patch pre { max-height: 440px; overflow: auto; overscroll-behavior: contain; padding: 20px; margin: 0; font-size: 12px; line-height: 1.85; tab-size: 4; }
+.patch-add { color: #9cddb8; }
+.patch-remove { color: #ffb3b9; }
+.patch-file { color: var(--code-ink); font-weight: 600; }
+.patch-location { color: #9ddbe6; }
+.transfer-detail-limit { color: var(--muted); font-size: 12px; line-height: 1.9; margin-top: 20px; }
+@media (max-width: 680px) {
+  .transfer-run-detail { padding: 24px 12px; }
+  .transfer-check-summary { gap: 20px 28px; margin: 24px 0; }
+  .transfer-test-list ul { padding: 12px 8px; }
+  .transfer-test-list li { grid-template-columns: 28px 28px minmax(0,1fr); gap: 6px; }
+  .transfer-patch-heading { flex-wrap: wrap; padding: 16px 12px 8px; gap: 8px; }
+  .transfer-patch > p { padding-inline: 12px; }
+  .transfer-patch pre { padding: 16px 12px; }
+}
 </style>

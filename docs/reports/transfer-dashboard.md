@@ -1,6 +1,6 @@
 # 经验迁移实验前端
 
-在现有 Vue 工作台左侧选择「迁移实验」，或直接打开 `/#/experiments/transfer`。
+在 Vue 工作台顶部选择「迁移实验」，或直接打开 `/#/experiments/transfer`。
 
 ```powershell
 cd frontend
@@ -11,6 +11,8 @@ npm run dev
 默认地址为 `http://127.0.0.1:5173/#/experiments/transfer`。本页的真实实验快照随前端打包，查看、筛选、展开补丁和下载均不需要后端、API Key 或本地实验缓存；访问页面不会重新调用模型。
 
 ## 可以查看什么
+
+页面按「结果概览」「经验来源」「运行记录」「方法与边界」分区。默认先呈现结论和三组主要指标，token 合计、轮数及耗时可展开「更多指标」查看。切换标签页会保留筛选和已展开的运行；标签页支持方向键、Home、End 操作。
 
 - 无经验、助手预选、系统选择三组的通过率、修复 token、决策轮数和耗时，支持按任务切换。
 - 两个新构造 bug 的初始失败测试与回归测试数量、实际选中的旧经验、排序分数及原文。
@@ -52,3 +54,9 @@ python -m pytest backend/tests/test_transfer_dashboard_export.py
 前端测试覆盖任务筛选、三组比较、候选选择、逐次证据展开、缺失用量和模拟/真实标识切换。导出器测试使用自包含证据夹具，不依赖私有实验缓存。
 
 2026-12-02 验收：独立发布工作区的前端 210 项测试、导出器 19 项测试、TypeScript 检查与生产构建全部通过。真实浏览器验证了筛选、展开、下载、深浅主题、320/390 像素宽度和路由跳转；实验页无浏览器错误、无后端请求、无页面横向溢出。
+
+## 排版调整的依据
+
+根据使用反馈，将深色固定侧栏改为顶部导航，正文居中并扩大可用宽度；采用一致的模块间距和更大的正文，减少同屏次要信息。参考 [Carbon 顶部导航](https://v10.carbondesignsystem.com/components/UI-shell-header/usage/)、[Atlassian 间距](https://atlassian.design/foundations/spacing)与[文字层级](https://atlassian.design/foundations/typography)，以及 [NN/G 渐进披露](https://www.nngroup.com/articles/progressive-disclosure/)原则。实验数据和结论保持原样。
+
+本次排版复验：212 项前端测试、TypeScript 检查和生产构建通过；四个分区在 1440/1024/768/390/320px 均无页面横向溢出。浏览器验证标签键盘操作、筛选状态保留、真实数据下载与主题切换，新建任务和经验记录的导航及手机显示也通过检查。原始快照 SHA256 保持不变。

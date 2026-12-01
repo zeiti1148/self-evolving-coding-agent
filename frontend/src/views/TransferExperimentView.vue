@@ -5,6 +5,23 @@ import snapshotUrl from '../data/transferExperiment.json?url'
 import TransferRunDetails from '../components/TransferRunDetails.vue'
 
 const scope = ref(''), runCase = ref(''), runCondition = ref(''), expandedRun = ref<string | null>(null)
+const tabs = [
+  { id: 'overview', label: '结果概览' },
+  { id: 'references', label: '经验来源' },
+  { id: 'runs', label: '运行记录', count: experiment.trials.length },
+  { id: 'method', label: '方法与边界' },
+] as const
+const activeTab = ref<(typeof tabs)[number]['id']>('overview')
+function onTabKeydown(event: KeyboardEvent, index: number) {
+  const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length
+    : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length
+    : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null
+  if (next === null) return
+  event.preventDefault()
+  activeTab.value = tabs[next]!.id
+  const tablist = (event.currentTarget as HTMLElement).closest('[role="tablist"]')
+  tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus()
+}
 const referenceCase = ref(experiment.cases.find(item => item.label.includes('分页'))?.id ?? experiment.cases[0]!.id)
 const referenceId = ref<string | null>(null)
 const metrics = computed(() => groupMetrics(scope.value || undefined))
@@ -35,9 +52,14 @@ watch(referenceCase, () => { referenceId.value = null })
       <a class="button secondary transfer-download" :href="snapshotUrl" download="experience-transfer-2026-12-01.json" data-testid="transfer-download">下载脱敏数据 <span aria-hidden="true">↓</span></a>
     </header>
 
+    <div class="transfer-tabs" role="tablist" aria-label="实验结果章节">
+      <button v-for="(tab, index) in tabs" :id="`transfer-tab-${tab.id}`" :key="tab.id" type="button" role="tab" :aria-selected="activeTab === tab.id" :aria-controls="`transfer-panel-${tab.id}`" :tabindex="activeTab === tab.id ? 0 : -1" @click="activeTab = tab.id" @keydown="onTabKeydown($event, index)">{{ tab.label }}<span v-if="'count' in tab" class="transfer-tab-count">{{ tab.count }}</span></button>
+    </div>
+
+    <div id="transfer-panel-overview" v-show="activeTab === 'overview'" class="transfer-tab-panel" role="tabpanel" aria-labelledby="transfer-tab-overview" tabindex="0">
     <section class="transfer-verdict" aria-labelledby="transfer-conclusion">
       <div class="transfer-verdict-main">
-        <span class="transfer-snapshot"><span aria-hidden="true">●</span> 已完成的真实实验 · 2026-12-01 批次</span>
+        <span class="transfer-snapshot">已完成的真实实验 · 2026-12-01 批次</span>
         <h2 id="transfer-conclusion">本轮未观察到修复成功率提升</h2>
         <p>三组均成功修复全部任务，加入经验后的修复 token 也未稳定减少。当前任务出现成功率上限，不能据此认定经验无用。</p>
       </div>
@@ -48,7 +70,7 @@ watch(referenceCase, () => { referenceId.value = null })
       </dl>
     </section>
 
-    <section class="panel transfer-comparison" aria-labelledby="transfer-comparison-title" data-testid="transfer-comparison">
+    <section class="transfer-comparison" aria-labelledby="transfer-comparison-title" data-testid="transfer-comparison">
       <div class="transfer-section-heading">
         <div><h2 id="transfer-comparison-title">同一任务，三种经验条件</h2><p>固定初始代码、模型与决策预算，比较修复结果和用量。</p></div>
         <div class="transfer-scope" role="group" aria-label="比较任务范围">
@@ -61,17 +83,17 @@ watch(referenceCase, () => { referenceId.value = null })
           <div class="transfer-group-name"><span class="transfer-condition-dot" aria-hidden="true"></span><h3>{{ conditionLabel(group.condition) }}</h3><span v-if="group.condition === 'none'" class="transfer-baseline-label">基线</span></div>
           <p class="transfer-group-description">{{ group.condition === 'none' ? '不给历史经验' : group.condition === 'manual' ? '助手按合同提前预选一条' : '从同一冻结库自动排序选一条' }}</p>
           <div class="transfer-rate"><strong data-testid="success-denominator">{{ group.passed }} / {{ group.runs }}</strong><span>成功修复</span><b>{{ group.runs ? number(group.passed / group.runs * 100) : '—' }}%</b></div>
-          <div class="transfer-rate-track" aria-hidden="true"><span :style="{ width: `${group.runs ? group.passed / group.runs * 100 : 0}%` }"></span></div>
           <dl class="transfer-cost">
             <div><dt>平均修复 token</dt><dd>{{ number(group.meanRepairTokens, 1) }}</dd></div>
             <div class="transfer-token-track" aria-hidden="true"><span :style="{ width: `${(group.meanRepairTokens ?? 0) / maxMeanTokens * 100}%` }"></span></div>
             <div class="transfer-delta"><dt>相对无经验</dt><dd :class="group.condition === 'none' ? '' : (group.repairDeltaPercent ?? 0) >= 0 ? 'transfer-cost-up' : 'transfer-cost-down'">{{ group.condition === 'none' ? '比较基线' : delta(group.repairDeltaPercent) }}</dd></div>
-            <div><dt>修复 token 合计</dt><dd>{{ number(group.repairTokensTotal) }}</dd></div>
-            <div><dt>平均决策轮数</dt><dd>{{ number(group.meanDecisions, 1) }} 轮</dd></div>
-            <div><dt>平均总耗时</dt><dd>{{ number(group.meanSeconds, 1) }} 秒</dd></div>
           </dl>
         </article>
       </div>
+      <details class="transfer-more-metrics">
+        <summary>更多指标<span>token 合计、决策轮数与耗时</span></summary>
+        <div class="transfer-extra-table-wrap"><table class="transfer-extra-table"><caption class="transfer-sr-only">当前任务范围的补充指标</caption><thead><tr><th scope="col">经验条件</th><th scope="col">修复 token 合计</th><th scope="col">平均提取 token</th><th scope="col">平均决策轮数</th><th scope="col">平均总耗时</th></tr></thead><tbody><tr v-for="group in metrics" :key="group.condition"><th scope="row">{{ conditionLabel(group.condition) }}</th><td data-label="修复 token 合计">{{ number(group.repairTokensTotal) }}</td><td data-label="平均提取 token">{{ number(group.meanExtractionTokens, 1) }}</td><td data-label="平均决策轮数">{{ number(group.meanDecisions, 1) }} 轮</td><td data-label="平均总耗时">{{ number(group.meanSeconds, 1) }} 秒</td></tr></tbody></table></div>
+      </details>
       <div class="transfer-comparison-note"><strong>每个经验组分别：0 对获益，0 对受损，{{ pairedCount }} 对持平。</strong><p>助手预选、系统选择分别与同任务、同重复轮次的无经验组配对。成功要求目标和回归测试全部通过、数量一致且无跳过；分母保留全部运行。</p></div>
       <p class="transfer-accounting">修复 token 不含修复后的经验提取；总耗时包含提取及独立终验。预选组的 manual 标签指助手代理，<strong>不是独立人类专家实验</strong>。</p>
     </section>
@@ -81,10 +103,12 @@ watch(referenceCase, () => { referenceId.value = null })
       <div class="transfer-task-pair">
         <article v-for="item in experiment.cases" :key="item.id"><h3>{{ item.label }}</h3><p>{{ item.description }}</p><div><span class="transfer-original-failure">原始目标失败 <b>{{ item.baseline.targetFailed }}</b></span><span>原始回归通过 <b>{{ item.baseline.regressionPassed }}</b></span></div></article>
       </div>
-      <p class="transfer-accounting">模型能查看这些固定合同测试，<strong>不是隐藏测试集</strong>。这 18 次运行只覆盖 <strong>2 个独立 bug</strong>，不是 18 个独立缺陷，也不是生产事故或 SWE-bench 基准。</p>
+      <p class="transfer-accounting">模型能查看这些固定合同测试，<strong>不是隐藏测试集</strong>。这 18 次运行只覆盖 <strong>2 个独立 bug</strong>，不是 18 个独立缺陷，也不是生产事故或 SWE-bench 基准。后续 {{ experiment.followup.plannedTrials }} 次缓存反例<strong>已准备，未运行</strong>，不计入本轮结果。</p>
     </section>
+    </div>
 
-    <section class="panel transfer-references" aria-labelledby="transfer-reference-title">
+    <div id="transfer-panel-references" v-show="activeTab === 'references'" class="transfer-tab-panel" role="tabpanel" aria-labelledby="transfer-tab-references" tabindex="0">
+    <section class="transfer-references" aria-labelledby="transfer-reference-title">
       <div class="transfer-section-heading"><div><h2 id="transfer-reference-title">经验是怎么选中、怎么提供的</h2><p>开始修复前固定一条原文，此后每次决策发送同一条参考。</p></div></div>
       <div class="transfer-reference-body">
         <div class="transfer-reference-sidebar">
@@ -106,8 +130,10 @@ watch(referenceCase, () => { referenceId.value = null })
       </div>
       <p class="transfer-reference-footnote">来源是 2026-11-14 冻结的真实 checkout 修复记录；通用版本经过助手审阅与泛化，不能称为完全自动抽取。记录能证明提供了什么、修改了什么，不能证明模型的内部推理或经验的因果收益。</p>
     </section>
+    </div>
 
-    <section class="panel transfer-ledger" aria-labelledby="transfer-runs-title">
+    <div id="transfer-panel-runs" v-show="activeTab === 'runs'" class="transfer-tab-panel" role="tabpanel" aria-labelledby="transfer-tab-runs" tabindex="0">
+    <section class="transfer-ledger" aria-labelledby="transfer-runs-title">
       <div class="transfer-section-heading"><div><h2 id="transfer-runs-title">18 次真实运行</h2><p>按任务和条件筛选；展开一次运行，核对逐项测试和实际补丁。</p></div><span class="transfer-result-count" role="status">显示 {{ filteredRuns.length }} / {{ experiment.trials.length }} 次</span></div>
       <div class="transfer-run-filters"><label for="transfer-run-case">任务<select id="transfer-run-case" v-model="runCase"><option value="">全部任务</option><option v-for="item in experiment.cases" :key="item.id" :value="item.id">{{ caseLabel(item.id) }}</option></select></label><label for="transfer-run-condition">经验条件<select id="transfer-run-condition" v-model="runCondition"><option value="">全部条件</option><option v-for="condition in conditions" :key="condition.id" :value="condition.id">{{ condition.label }}</option></select></label><p>筛选仅影响运行列表，不改变上方比较口径。</p></div>
       <div class="transfer-run-table-wrap">
@@ -120,28 +146,247 @@ watch(referenceCase, () => { referenceId.value = null })
       </div>
       <p class="transfer-ledger-footnote">本页读取已完成的脱敏快照，不发起模型请求。完成时间：{{ completedAt }}（北京时间）。完整用量包含修复 {{ number(totalRepairTokens) }} token 和经验提取 {{ number(totalExtractionTokens) }} token；本批记录 112 次模型请求，合计 {{ number(totalTokens) }} token。</p>
     </section>
+    </div>
 
+    <div id="transfer-panel-method" v-show="activeTab === 'method'" class="transfer-tab-panel" role="tabpanel" aria-labelledby="transfer-tab-method" tabindex="0">
     <div class="transfer-context-grid">
-      <section class="panel transfer-context" aria-labelledby="transfer-budget-title"><h2 id="transfer-budget-title">预算与证据边界</h2><dl><div><dt>模型</dt><dd>{{ experiment.study.model }}</dd></div><div><dt>每次决策上限</dt><dd>{{ experiment.study.maxDecisions }} 轮</dd></div><div><dt>隔离策略</dt><dd>每次独立工作区和输出库；新经验不反馈冻结来源库。</dd></div><div><dt>用量口径</dt><dd>相同步数不等于相同 token 或费用；不含离线训练、通用化及单独连通性检查。</dd></div></dl><details class="transfer-provenance"><summary>查看实验快照校验值</summary><p><span>批次</span><code>{{ experiment.study.id }}</code></p><p><span>原始报告 SHA256</span><code>{{ experiment.study.reportSha256 }}</code></p><p><span>冻结经验 SHA256</span><code>{{ experiment.study.referenceSha256 }}</code></p><p><span>预登记 SHA256</span><code>{{ experiment.study.preregistrationSha256 }}</code></p></details></section>
-      <section class="panel transfer-context transfer-followup" aria-labelledby="transfer-followup-title"><span class="transfer-prepared">已准备，未运行</span><h2 id="transfer-followup-title">下一项：分页缓存反例</h2><p>分页算术本身正确，缺陷在跨请求缓存隔离与返回对象共享；回归要求保留缓存复用。</p><div class="transfer-followup-baseline"><span><b>{{ experiment.followup.targetFailed }}</b> 原始目标失败</span><span><b>{{ experiment.followup.regressionPassed }}</b> 原始回归通过</span></div><p>三组各三次，共 {{ experiment.followup.plannedTrials }} 次待执行计划。尚未调用外部模型，<strong>不计入本轮 18 次实测结果</strong>。</p></section>
+      <section class="transfer-context" aria-labelledby="transfer-budget-title"><h2 id="transfer-budget-title">预算与证据边界</h2><dl><div><dt>模型</dt><dd>{{ experiment.study.model }}</dd></div><div><dt>每次决策上限</dt><dd>{{ experiment.study.maxDecisions }} 轮</dd></div><div><dt>隔离策略</dt><dd>每次独立工作区和输出库；新经验不反馈冻结来源库。</dd></div><div><dt>用量口径</dt><dd>相同步数不等于相同 token 或费用；不含离线训练、通用化及单独连通性检查。</dd></div></dl><details class="transfer-provenance"><summary>查看实验快照校验值</summary><p><span>批次</span><code>{{ experiment.study.id }}</code></p><p><span>原始报告 SHA256</span><code>{{ experiment.study.reportSha256 }}</code></p><p><span>冻结经验 SHA256</span><code>{{ experiment.study.referenceSha256 }}</code></p><p><span>预登记 SHA256</span><code>{{ experiment.study.preregistrationSha256 }}</code></p></details></section>
+      <section class="transfer-context transfer-followup" aria-labelledby="transfer-followup-title"><span class="transfer-prepared">已准备，未运行</span><h2 id="transfer-followup-title">下一项：分页缓存反例</h2><p>分页算术本身正确，缺陷在跨请求缓存隔离与返回对象共享；回归要求保留缓存复用。</p><div class="transfer-followup-baseline"><span><b>{{ experiment.followup.targetFailed }}</b> 原始目标失败</span><span><b>{{ experiment.followup.regressionPassed }}</b> 原始回归通过</span></div><p>三组各三次，共 {{ experiment.followup.plannedTrials }} 次待执行计划。尚未调用外部模型，<strong>不计入本轮 18 次实测结果</strong>。</p></section>
     </div>
 
     <section class="transfer-limitations" aria-labelledby="transfer-limitations-title"><h2 id="transfer-limitations-title">这份结果能说明什么</h2><ul><li v-for="(limitation, index) in experiment.limitations" :key="index">{{ limitation }}</li></ul><h3>报告与相关研究</h3><div class="transfer-source-links"><a v-for="source in experiment.sources" :key="source.url" :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}<span class="transfer-sr-only">（新窗口打开）</span></a></div><p>文献支持有条件的跨任务迁移，但模型、任务与执行预算不同，论文收益不能直接当作本项目的结果。</p></section>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.transfer-page { display: grid; gap: 24px; min-width: 0; }
-.transfer-candidate:disabled { opacity: 1; cursor: default; background: var(--surface-soft); }.transfer-run-failure { color: var(--danger); font-size: 11px; }
-.transfer-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; }.transfer-heading p { color: var(--muted); margin-top: 8px; }.transfer-download { font-size: 12px; flex-shrink: 0; }.transfer-download > span { font-size: 18px; }
-.transfer-verdict { background: var(--accent-soft); border: 1px solid var(--accent-border); border-left: 5px solid var(--accent); border-radius: 10px; padding: 24px 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: center; }.transfer-snapshot { color: var(--accent); font-size: 12px; display: inline-flex; gap: 7px; align-items: center; }.transfer-snapshot > span { font-size: 8px; }.transfer-verdict h2 { font-size: 24px; line-height: 1.5; margin: 10px 0 8px; }.transfer-verdict p { color: var(--muted); max-width: 63ch; font-size: 13px; line-height: 1.9; }.transfer-protocol-facts { display: grid; grid-template-columns: repeat(3, auto); gap: 24px; margin: 0; }.transfer-protocol-facts dt { color: var(--muted); font-size: 11px; margin-bottom: 8px; }.transfer-protocol-facts dd { margin: 0; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }.transfer-protocol-facts dd span { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
-.transfer-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 26px 20px; }.transfer-section-heading p { margin-top: 6px; font-size: 12px; color: var(--muted); }.transfer-scope,.transfer-reference-tabs { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-soft); }.transfer-scope button,.transfer-reference-tabs button { color: var(--muted); background: transparent; padding: 8px 12px; min-height: 38px; border-radius: 5px; font-size: 12px; white-space: nowrap; }.transfer-scope button[aria-pressed=true],.transfer-reference-tabs button[aria-pressed=true] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px var(--line); font-weight: 600; }.transfer-scope button:hover,.transfer-reference-tabs button:hover { color: var(--accent); }
-.transfer-groups { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 4px 26px 24px; }.transfer-group { min-width: 0; padding: 6px 25px; --group-color: var(--accent); }.transfer-group:first-child { padding-left: 0; --group-color: var(--muted); }.transfer-group:last-child { padding-right: 0; --group-color: var(--source-existing-ink); }.transfer-group + .transfer-group { border-left: 1px solid var(--line); }.transfer-group-name { display: flex; align-items: center; gap: 9px; }.transfer-group-name h3 { font-size: 16px; }.transfer-condition-dot { width: 9px; height: 9px; border-radius: 3px; background: var(--group-color); }.transfer-baseline-label { font-size: 10px; color: var(--muted); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; }.transfer-group-description { font-size: 11px; color: var(--muted); min-height: 36px; margin-top: 8px; }.transfer-rate { display: flex; align-items: baseline; gap: 9px; font-variant-numeric: tabular-nums; }.transfer-rate strong { font-size: 36px; line-height: 1.5; letter-spacing: -1px; white-space: nowrap; }.transfer-rate span { font-size: 11px; color: var(--muted); }.transfer-rate b { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted); }.transfer-rate-track,.transfer-token-track { background: var(--surface-soft); height: 5px; border-radius: 3px; overflow: hidden; }.transfer-rate-track span,.transfer-token-track span { display: block; height: 100%; background: var(--group-color); border-radius: inherit; }.transfer-rate-track { margin: 8px 0 25px; }.transfer-cost { margin: 0; font-size: 12px; }.transfer-cost > div:not(.transfer-token-track) { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 11px 0; }.transfer-cost dt { color: var(--muted); }.transfer-cost dd { margin: 0; font-variant-numeric: tabular-nums; }.transfer-cost > div:first-child { display: block; margin-bottom: 7px; }.transfer-cost > div:first-child dd { font-size: 24px; font-weight: 600; margin-top: 6px; }.transfer-cost .transfer-token-track { height: 9px; }.transfer-cost .transfer-delta { margin-top: 10px; margin-bottom: 23px; }.transfer-cost-up { color: var(--warning); font-weight: 600; }.transfer-cost-down { color: var(--success); font-weight: 600; }.transfer-comparison-note { margin: 0 26px; padding: 15px 18px; border: 1px solid var(--line); background: var(--surface-soft); border-radius: 8px; font-size: 12px; }.transfer-comparison-note p { margin-top: 5px; color: var(--muted); line-height: 1.85; }.transfer-accounting { font-size: 11px; line-height: 1.85; color: var(--muted); }.transfer-comparison > .transfer-accounting { padding: 15px 26px 22px; }.transfer-accounting strong { font-weight: 500; color: var(--ink); }
-.transfer-study-design > .transfer-section-heading { padding: 4px 0 15px; }.transfer-task-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }.transfer-task-pair article { border-left: 2px solid var(--line); padding: 0 18px; }.transfer-task-pair h3 { font-size: 15px; }.transfer-task-pair p { color: var(--muted); font-size: 12px; line-height: 1.9; margin: 8px 0 13px; }.transfer-task-pair article > div { display: flex; gap: 20px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }.transfer-task-pair b { margin-left: 6px; font-size: 14px; color: var(--ink); }.transfer-task-pair .transfer-original-failure,.transfer-task-pair .transfer-original-failure b { color: var(--warning); }.transfer-study-design > .transfer-accounting { margin: 18px 0 0; }
-.transfer-reference-body { display: grid; grid-template-columns: minmax(230px,.85fr) minmax(0,1.4fr); gap: 26px; padding: 0 26px 24px; }.transfer-reference-sidebar { min-width: 0; }.transfer-reference-tabs { display: flex; }.transfer-reference-tabs button { flex: 1; }.transfer-selection-explanation { margin: 18px 0; font-size: 13px; line-height: 1.9; }.transfer-candidate-list { display: grid; gap: 10px; margin: 15px 0; }.transfer-candidate { text-align: left; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: 100%; }.transfer-candidate[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent-border); box-shadow: inset 3px 0 0 var(--accent); }.transfer-candidate-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }.transfer-candidate-top strong { font-size: 12px; overflow-wrap: anywhere; }.transfer-candidate-top > span { font-size: 10px; color: var(--muted); white-space: nowrap; }.transfer-candidate-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }.transfer-candidate-tags span { font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; background: var(--surface); }.transfer-reference-text { min-width: 0; padding: 20px 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); }.transfer-reference-title > span { color: var(--muted); font-size: 11px; }.transfer-reference-title h3 { font-size: 16px; margin-top: 7px; }.transfer-reference-text dl { margin: 17px 0; display: grid; gap: 15px; }.transfer-reference-text dt { font-size: 11px; color: var(--muted); margin-bottom: 5px; }.transfer-reference-text dd { margin: 0; font-size: 12px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }.transfer-reference-text ul { padding-left: 17px; margin: 0; }.transfer-provenance { font-size: 11px; line-height: 1.8; }.transfer-provenance summary { padding: 7px 0; color: var(--accent); }.transfer-provenance summary::before { content: '+'; display: inline-block; width: 17px; }.transfer-provenance[open] summary::before { content: '−'; }.transfer-provenance p { margin: 9px 0; }.transfer-provenance p > span { display: block; color: var(--muted); }.transfer-provenance code { display: block; overflow-wrap: anywhere; }.transfer-reference-footnote { padding: 15px 26px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.9; }
-.transfer-result-count { font-size: 12px; color: var(--muted); white-space: nowrap; }.transfer-run-filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; padding: 0 26px 22px; }.transfer-run-filters label { font-size: 11px; font-weight: 400; color: var(--muted); width: 164px; margin: 0; }.transfer-run-filters select { font-size: 12px; margin-top: 6px; padding: 8px 12px; min-height: 40px; }.transfer-run-filters p { font-size: 11px; color: var(--muted); margin: 0 0 10px 2px; }.transfer-run-table-wrap { padding: 0 26px; min-width: 0; }.transfer-run-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }.transfer-run-table th,.transfer-run-table td { padding: 13px 11px; border-bottom: 1px solid var(--line); }.transfer-run-table thead th { font-size: 11px; font-weight: 500; color: var(--muted); background: var(--surface-soft); white-space: nowrap; }.transfer-run-table tbody th { font-weight: 500; }.transfer-run-table small { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }.transfer-run-table td { font-variant-numeric: tabular-nums; }.transfer-run-success { color: var(--success); font-size: 11px; }.transfer-run-action button { background: transparent; color: var(--accent); padding: 7px 0; font-size: 11px; white-space: nowrap; min-height: 32px; }.transfer-run-action button > span { padding-left: 6px; }.transfer-expanded-row { background: var(--accent-soft); }.transfer-run-table .transfer-detail-row > td { padding: 0; }.transfer-ledger-footnote { font-size: 11px; color: var(--muted); line-height: 1.85; padding: 18px 26px 22px; }
-.transfer-context-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }.transfer-context { padding: 24px 26px; }.transfer-context dl { display: grid; gap: 12px; margin: 20px 0 16px; font-size: 12px; }.transfer-context dl > div { display: grid; grid-template-columns: 95px minmax(0,1fr); gap: 14px; }.transfer-context dt { color: var(--muted); }.transfer-context dd { margin: 0; overflow-wrap: anywhere; }.transfer-prepared { display: inline-block; color: var(--warning); background: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: 5px; padding: 3px 8px; font-size: 11px; margin-bottom: 14px; }.transfer-followup > p { font-size: 12px; line-height: 1.9; color: var(--muted); margin-top: 15px; }.transfer-followup-baseline { display: flex; gap: 25px; flex-wrap: wrap; margin: 18px 0; font-size: 11px; color: var(--muted); }.transfer-followup-baseline b { color: var(--ink); font-size: 24px; margin-right: 6px; }.transfer-limitations { padding: 4px 2px 8px; }.transfer-limitations ul { padding-left: 19px; margin: 14px 0 22px; display: grid; gap: 7px; color: var(--muted); font-size: 12px; line-height: 1.9; }.transfer-limitations h3 { font-size: 13px; }.transfer-source-links { display: flex; flex-wrap: wrap; gap: 11px 22px; margin: 12px 0; font-size: 12px; }.transfer-limitations > p { color: var(--muted); font-size: 11px; line-height: 1.9; }.transfer-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 1190px) { .transfer-verdict { grid-template-columns: minmax(0,1fr); gap: 20px; }.transfer-protocol-facts { grid-template-columns: repeat(3,minmax(0,1fr)); padding-top: 16px; border-top: 1px solid var(--accent-border); }.transfer-protocol-facts dd span { display: inline; margin-left: 5px; }.transfer-section-heading { flex-wrap: wrap; }.transfer-group { padding-left: 17px; padding-right: 17px; }.transfer-rate { flex-wrap: wrap; column-gap: 8px; }.transfer-rate strong { font-size: 32px; }.transfer-rate b { display: none; } }
-@media (max-width: 850px) { .transfer-reference-body { grid-template-columns: minmax(0,1fr); }.transfer-context-grid { grid-template-columns: minmax(0,1fr); }.transfer-candidate-list { grid-template-columns: repeat(2,minmax(0,1fr)); }.transfer-candidate-top { flex-direction: column; gap: 5px; } }
-@media (max-width: 680px) { .transfer-page { gap: 20px; }.transfer-heading { align-items: flex-start; flex-direction: column; gap: 13px; }.transfer-heading h1 { font-size: 27px; }.transfer-heading p { font-size: 12px; }.transfer-download { padding: 8px 12px; min-height: 38px; }.transfer-verdict { padding: 18px; }.transfer-verdict h2 { font-size: 21px; }.transfer-verdict p { font-size: 12px; }.transfer-protocol-facts { gap: 12px; }.transfer-protocol-facts dd { font-size: 23px; }.transfer-protocol-facts dd span { display: block; margin: 0; }.transfer-section-heading { padding: 20px 18px 16px; gap: 14px; }.transfer-section-heading h2 { font-size: 16px; }.transfer-scope { width: 100%; }.transfer-scope button { flex: 1; padding: 8px 6px; }.transfer-groups { padding: 0 18px 18px; grid-template-columns: minmax(0,1fr); }.transfer-group,.transfer-group:first-child,.transfer-group:last-child { padding: 18px 0; }.transfer-group + .transfer-group { border-left: 0; border-top: 1px solid var(--line); }.transfer-group-description { min-height: auto; margin-bottom: 13px; }.transfer-rate { flex-wrap: nowrap; }.transfer-rate strong { font-size: 32px; }.transfer-rate b { display: block; }.transfer-rate-track { margin-bottom: 17px; }.transfer-cost > div:first-child { display: flex; }.transfer-cost > div:first-child dd { font-size: 22px; margin: 0; }.transfer-cost .transfer-delta { margin-bottom: 14px; }.transfer-comparison-note { margin: 0 18px; padding: 13px; }.transfer-comparison > .transfer-accounting { padding: 14px 18px 20px; }.transfer-task-pair { grid-template-columns: minmax(0,1fr); gap: 20px; }.transfer-reference-body { padding: 0 18px 18px; gap: 18px; }.transfer-candidate-list { grid-template-columns: minmax(0,1fr); }.transfer-candidate-top { flex-direction: row; }.transfer-reference-text { padding: 17px; }.transfer-reference-footnote { padding: 15px 18px 18px; }.transfer-run-filters { padding: 0 18px 16px; gap: 10px; }.transfer-run-filters label { width: calc(50% - 5px); }.transfer-run-filters p { width: 100%; margin: 0; }.transfer-run-table-wrap { padding: 0 18px; }.transfer-run-table,.transfer-run-table tbody { display: block; }.transfer-run-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }.transfer-run-table tr { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 4px 14px; border-bottom: 1px solid var(--line); padding: 12px 0; }.transfer-run-table th,.transfer-run-table td { padding: 4px 0; border: 0; min-width: 0; }.transfer-run-table tbody th { display: flex; align-items: baseline; gap: 7px; }.transfer-run-table small { display: inline; margin: 0; }.transfer-run-table td[data-label] { font-size: 11px; display: flex; gap: 8px; justify-content: space-between; }.transfer-run-table td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 10px; }.transfer-run-action { grid-column: 1 / -1; text-align: right; }.transfer-run-action button { padding: 5px 0; min-height: 34px; }.transfer-run-table .transfer-detail-row { display: block; padding: 0; }.transfer-detail-row > td { display: block; }.transfer-expanded-row { background: transparent; }.transfer-ledger-footnote { padding: 16px 18px 20px; }.transfer-context { padding: 20px 18px; }.transfer-context dl > div { grid-template-columns: 82px minmax(0,1fr); gap: 10px; }.transfer-result-count { font-size: 11px; } }
+.transfer-page { display: grid; gap: 32px; min-width: 0; font-size: 14px; line-height: 1.75; }
+.transfer-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.transfer-heading h1 { font-size: 30px; line-height: 1.4; letter-spacing: -.5px; }
+.transfer-heading p { color: var(--muted); margin-top: 8px; font-size: 14px; }
+.transfer-download { flex-shrink: 0; font-size: 14px; }
+.transfer-download > span { font-size: 18px; }
+.transfer-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.transfer-tabs > button { position: relative; display: flex; align-items: center; gap: 8px; flex: 0 0 auto; min-height: 52px; padding: 12px 22px; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); font-size: 14px; white-space: nowrap; }
+.transfer-tabs > button:first-child { padding-left: 0; padding-right: 26px; }
+.transfer-tabs > button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.transfer-tabs > button:hover { color: var(--ink); }
+.transfer-tabs > button:focus-visible { outline-offset: -4px; }
+.transfer-tab-count { color: var(--muted); font-size: 12px; font-weight: 400; }
+.transfer-tab-panel { display: grid; gap: 40px; min-width: 0; }
+.transfer-comparison,.transfer-references,.transfer-ledger { min-width: 0; padding: 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.transfer-verdict { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center; padding: 4px 0 32px; border-bottom: 1px solid var(--line); }
+.transfer-snapshot { color: var(--muted); font-size: 12px; }
+.transfer-verdict h2 { font-size: 24px; line-height: 1.5; margin: 12px 0; letter-spacing: -.3px; }
+.transfer-verdict p { max-width: 62ch; font-size: 14px; color: var(--muted); line-height: 1.9; }
+.transfer-protocol-facts { display: grid; grid-template-columns: repeat(3, auto); gap: 28px; margin: 0; }
+.transfer-protocol-facts dt { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.transfer-protocol-facts dd { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.transfer-protocol-facts dd span { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 4px; }
+.transfer-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 28px; }
+.transfer-section-heading h2,.transfer-context h2,.transfer-limitations h2 { font-size: 20px; line-height: 1.5; }
+.transfer-section-heading p { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.transfer-scope,.transfer-reference-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--surface-soft); border-radius: 7px; }
+.transfer-scope button,.transfer-reference-tabs button { background: transparent; color: var(--muted); padding: 8px 14px; min-height: 40px; border-radius: 5px; font-size: 13px; white-space: nowrap; }
+.transfer-scope button[aria-pressed=true],.transfer-reference-tabs button[aria-pressed=true] { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: 0 1px 3px var(--line); }
+.transfer-scope button:hover,.transfer-reference-tabs button:hover { color: var(--accent); }
+.transfer-groups { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.transfer-group { min-width: 0; padding: 0 32px; --group-color: var(--muted); }
+.transfer-group:first-child { padding-left: 0; }
+.transfer-group:last-child { padding-right: 0; }
+.transfer-group.transfer-condition-manual { --group-color: var(--accent); }
+.transfer-group + .transfer-group { border-left: 1px solid var(--line); }
+.transfer-group-name { display: flex; align-items: center; gap: 10px; }
+.transfer-group-name h3 { font-size: 16px; }
+.transfer-condition-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--group-color); }
+.transfer-baseline-label { font-size: 12px; color: var(--muted); margin-left: auto; }
+.transfer-group-description { font-size: 12px; line-height: 1.7; color: var(--muted); min-height: 42px; margin-top: 8px; }
+.transfer-rate { display: flex; align-items: baseline; gap: 12px; margin: 16px 0 24px; font-variant-numeric: tabular-nums; }
+.transfer-rate strong { font-size: 34px; line-height: 1.4; letter-spacing: -.6px; white-space: nowrap; }
+.transfer-rate span { font-size: 12px; color: var(--muted); }
+.transfer-rate b { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--muted); }
+.transfer-cost { margin: 0; font-size: 13px; }
+.transfer-cost > div:not(.transfer-token-track) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.transfer-cost dt { color: var(--muted); }
+.transfer-cost dd { margin: 0; font-variant-numeric: tabular-nums; }
+.transfer-cost > div:first-child { display: block; }
+.transfer-cost > div:first-child dd { font-size: 24px; font-weight: 600; margin-top: 8px; }
+.transfer-token-track { height: 6px; border-radius: 3px; overflow: hidden; background: var(--surface-soft); margin: 12px 0 14px; }
+.transfer-token-track span { display: block; height: 100%; background: var(--group-color); border-radius: inherit; }
+.transfer-cost-up { color: var(--warning); font-weight: 600; }
+.transfer-cost-down { color: var(--success); font-weight: 600; }
+.transfer-more-metrics { margin-top: 28px; border-block: 1px solid var(--line); }
+.transfer-more-metrics summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; padding: 16px 0; color: var(--accent); font-size: 14px; }
+.transfer-more-metrics summary::before { content: '+'; width: 12px; }
+.transfer-more-metrics[open] summary::before { content: '−'; }
+.transfer-more-metrics summary > span { color: var(--muted); font-size: 12px; }
+.transfer-extra-table-wrap { padding-bottom: 20px; }
+.transfer-extra-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+.transfer-extra-table th,.transfer-extra-table td { padding: 12px 16px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.transfer-extra-table thead th { color: var(--muted); font-size: 12px; font-weight: 400; }
+.transfer-extra-table th:first-child { padding-left: 0; }
+.transfer-extra-table tbody th { font-weight: 500; }
+.transfer-extra-table tr:last-child td,.transfer-extra-table tr:last-child th { border-bottom: 0; }
+.transfer-comparison-note { font-size: 13px; margin-top: 24px; line-height: 1.9; }
+.transfer-comparison-note strong { font-weight: 500; }
+.transfer-comparison-note p { margin-top: 8px; color: var(--muted); max-width: 100ch; }
+.transfer-accounting { font-size: 12px; line-height: 1.9; color: var(--muted); }
+.transfer-comparison > .transfer-accounting { margin-top: 12px; }
+.transfer-accounting strong { font-weight: 500; color: var(--ink); }
+.transfer-task-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 40px; }
+.transfer-task-pair h3 { font-size: 16px; line-height: 1.7; }
+.transfer-task-pair p { font-size: 14px; color: var(--muted); line-height: 1.9; margin: 12px 0 16px; }
+.transfer-task-pair article > div { display: flex; flex-wrap: wrap; gap: 20px; color: var(--muted); font-size: 13px; }
+.transfer-task-pair b { font-size: 15px; color: var(--ink); margin-left: 8px; }
+.transfer-task-pair .transfer-original-failure,.transfer-task-pair .transfer-original-failure b { color: var(--warning); }
+.transfer-study-design > .transfer-accounting { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.transfer-reference-body { display: grid; grid-template-columns: minmax(250px,.85fr) minmax(0,1.4fr); gap: 40px; align-items: start; }
+.transfer-reference-sidebar { min-width: 0; }
+.transfer-reference-tabs { display: flex; }
+.transfer-reference-tabs button { flex: 1; }
+.transfer-selection-explanation { margin: 24px 0; font-size: 14px; line-height: 1.9; }
+.transfer-candidate-list { display: grid; gap: 12px; margin: 24px 0; }
+.transfer-candidate { width: 100%; text-align: left; padding: 18px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--ink); }
+.transfer-candidate[aria-pressed=true] { border-color: var(--accent); }
+.transfer-candidate:disabled { opacity: 1; cursor: default; }
+.transfer-candidate-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+.transfer-candidate-top strong { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.transfer-candidate-top > span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.transfer-candidate-tags { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.transfer-candidate-tags span { font-size: 12px; color: var(--muted); }
+.transfer-reference-text { min-width: 0; padding: 28px 32px; background: var(--surface-soft); border-radius: 8px; }
+.transfer-reference-title > span { font-size: 12px; color: var(--muted); }
+.transfer-reference-title h3 { font-size: 18px; line-height: 1.7; margin-top: 10px; }
+.transfer-reference-text dl { display: grid; gap: 24px; margin: 24px 0; }
+.transfer-reference-text dt { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+.transfer-reference-text dd { margin: 0; font-size: 14px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.transfer-reference-text ul { margin: 0; padding-left: 19px; }
+.transfer-provenance { font-size: 12px; line-height: 1.9; }
+.transfer-provenance summary { color: var(--accent); padding: 10px 0; }
+.transfer-provenance summary::before { content: '+'; display: inline-block; width: 19px; }
+.transfer-provenance[open] summary::before { content: '−'; }
+.transfer-provenance p { margin: 12px 0; }
+.transfer-provenance p > span { display: block; color: var(--muted); }
+.transfer-provenance code { display: block; overflow-wrap: anywhere; }
+.transfer-reference-footnote { padding-top: 24px; margin-top: 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.9; }
+.transfer-result-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.transfer-run-filters { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; margin-bottom: 28px; }
+.transfer-run-filters label { width: 190px; margin: 0; color: var(--muted); font-size: 13px; font-weight: 400; }
+.transfer-run-filters select { font-size: 14px; margin-top: 8px; padding: 10px 12px; min-height: 44px; }
+.transfer-run-filters p { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.transfer-run-table-wrap { min-width: 0; }
+.transfer-run-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+.transfer-run-table th,.transfer-run-table td { padding: 16px; border-bottom: 1px solid var(--line); }
+.transfer-run-table th:first-child { padding-left: 0; }
+.transfer-run-table td:last-child { padding-right: 0; }
+.transfer-run-table thead th { color: var(--muted); font-weight: 400; font-size: 12px; white-space: nowrap; }
+.transfer-run-table tbody th { font-weight: 500; }
+.transfer-run-table small { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.transfer-run-table td { font-variant-numeric: tabular-nums; }
+.transfer-run-success { color: var(--success); font-size: 13px; }
+.transfer-run-failure { color: var(--danger); font-size: 13px; }
+.transfer-run-action button { background: transparent; color: var(--accent); padding: 8px 0; min-height: 40px; font-size: 13px; white-space: nowrap; }
+.transfer-run-action button > span { padding-left: 8px; }
+.transfer-expanded-row { background: var(--surface-soft); }
+.transfer-run-table .transfer-detail-row > td { padding: 0; }
+.transfer-ledger-footnote { color: var(--muted); font-size: 12px; line-height: 1.9; margin-top: 24px; }
+.transfer-context-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 48px; }
+.transfer-context { min-width: 0; }
+.transfer-context dl { display: grid; gap: 20px; margin: 28px 0 24px; font-size: 14px; }
+.transfer-context dl > div { display: grid; grid-template-columns: 110px minmax(0,1fr); gap: 16px; }
+.transfer-context dt { color: var(--muted); }
+.transfer-context dd { margin: 0; overflow-wrap: anywhere; }
+.transfer-followup { padding-left: 40px; border-left: 1px solid var(--line); }
+.transfer-prepared { display: inline-block; color: var(--warning); font-size: 12px; margin-bottom: 12px; }
+.transfer-followup > p { margin-top: 20px; color: var(--muted); font-size: 14px; line-height: 1.9; }
+.transfer-followup-baseline { display: flex; flex-wrap: wrap; gap: 28px; margin: 24px 0; color: var(--muted); font-size: 13px; }
+.transfer-followup-baseline b { font-size: 26px; color: var(--ink); margin-right: 8px; }
+.transfer-limitations { border-top: 1px solid var(--line); padding-top: 32px; }
+.transfer-limitations ul { display: grid; gap: 12px; padding-left: 20px; margin: 24px 0 32px; color: var(--muted); font-size: 14px; line-height: 1.9; max-width: 100ch; }
+.transfer-limitations h3 { font-size: 16px; }
+.transfer-source-links { display: flex; flex-wrap: wrap; gap: 16px 28px; margin: 20px 0; font-size: 14px; }
+.transfer-limitations > p { color: var(--muted); font-size: 12px; line-height: 1.9; }
+.transfer-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 1050px) {
+  .transfer-verdict { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .transfer-protocol-facts { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .transfer-protocol-facts dd span { display: inline; margin-left: 8px; }
+  .transfer-section-heading { flex-wrap: wrap; }
+  .transfer-group { padding-inline: 24px; }
+  .transfer-rate { flex-wrap: wrap; gap: 6px 12px; }
+  .transfer-rate b { display: none; }
+}
+@media (max-width: 800px) {
+  .transfer-reference-body,.transfer-context-grid { grid-template-columns: minmax(0,1fr); }
+  .transfer-followup { padding-left: 0; padding-top: 32px; border-left: 0; border-top: 1px solid var(--line); }
+  .transfer-candidate-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .transfer-run-table th,.transfer-run-table td { padding-inline: 10px; }
+}
+@media (max-width: 680px) {
+  .transfer-page { gap: 24px; }
+  .transfer-heading { align-items: flex-start; flex-direction: column; gap: 20px; }
+  .transfer-heading h1 { font-size: 27px; }
+  .transfer-heading p { font-size: 14px; }
+  .transfer-download { min-height: 40px; padding: 8px 14px; font-size: 13px; }
+  .transfer-tabs { gap: 0; }
+  .transfer-tabs > button { padding-inline: 16px; }
+  .transfer-tabs > button:first-child { padding-right: 20px; }
+  .transfer-tab-panel { gap: 32px; }
+  .transfer-comparison,.transfer-references,.transfer-ledger { padding: 24px 20px; }
+  .transfer-verdict { padding: 0 0 28px; gap: 24px; }
+  .transfer-verdict h2 { font-size: 22px; }
+  .transfer-protocol-facts { gap: 16px; }
+  .transfer-protocol-facts dd { font-size: 25px; }
+  .transfer-protocol-facts dd span { display: block; margin-left: 0; }
+  .transfer-section-heading { margin-bottom: 24px; gap: 20px; }
+  .transfer-section-heading h2,.transfer-context h2,.transfer-limitations h2 { font-size: 20px; }
+  .transfer-scope { width: 100%; }
+  .transfer-scope button { flex: 1; padding-inline: 8px; font-size: 12px; }
+  .transfer-groups { grid-template-columns: minmax(0,1fr); gap: 28px; }
+  .transfer-group,.transfer-group:first-child,.transfer-group:last-child { padding: 0; }
+  .transfer-group + .transfer-group { border-left: 0; border-top: 1px solid var(--line); padding-top: 28px; }
+  .transfer-group-description { min-height: auto; }
+  .transfer-rate { flex-wrap: nowrap; margin: 18px 0; }
+  .transfer-rate strong { font-size: 32px; }
+  .transfer-rate b { display: block; }
+  .transfer-cost > div:first-child { display: flex; }
+  .transfer-cost > div:first-child dd { margin-top: 0; font-size: 23px; }
+  .transfer-more-metrics summary > span { display: block; flex-basis: 100%; padding-left: 22px; }
+  .transfer-extra-table,.transfer-extra-table tbody { display: block; }
+  .transfer-extra-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .transfer-extra-table tr { display: block; padding: 16px 0; border-top: 1px solid var(--line); }
+  .transfer-extra-table th,.transfer-extra-table td { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border: 0; }
+  .transfer-extra-table td::before { content: attr(data-label); color: var(--muted); }
+  .transfer-task-pair { grid-template-columns: minmax(0,1fr); gap: 28px; }
+  .transfer-reference-body { gap: 28px; }
+  .transfer-candidate-list { grid-template-columns: minmax(0,1fr); }
+  .transfer-reference-text { padding: 24px 20px; }
+  .transfer-reference-text dd { font-size: 14px; }
+  .transfer-run-filters { gap: 16px; }
+  .transfer-run-filters label { width: calc(50% - 8px); }
+  .transfer-run-filters p { width: 100%; margin: 0; }
+  .transfer-run-table,.transfer-run-table tbody { display: block; }
+  .transfer-run-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .transfer-run-table tr { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .transfer-run-table th,.transfer-run-table td { padding: 4px 0; border: 0; min-width: 0; }
+  .transfer-run-table tbody th { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+  .transfer-run-table small { display: inline; margin: 0; }
+  .transfer-run-table td[data-label] { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; }
+  .transfer-run-table td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 12px; }
+  .transfer-run-action { grid-column: 1 / -1; text-align: right; }
+  .transfer-run-action button { padding: 6px 0; min-height: 40px; }
+  .transfer-run-table .transfer-detail-row { display: block; padding: 0; }
+  .transfer-detail-row > td { display: block; }
+  .transfer-expanded-row { background: transparent; }
+  .transfer-context dl > div { grid-template-columns: 90px minmax(0,1fr); gap: 12px; }
+  .transfer-followup-baseline { gap: 20px; }
+}
+@media (max-width: 520px) {
+  .transfer-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); overflow: visible; }
+  .transfer-tabs > button,.transfer-tabs > button:first-child { justify-content: center; min-height: 48px; padding: 8px 2px; font-size: 13px; }
+  .transfer-tab-count { display: none; }
+}
+@media (max-width: 360px) {
+  .transfer-tabs > button,.transfer-tabs > button:first-child { font-size: 12px; }
+}
 </style>
