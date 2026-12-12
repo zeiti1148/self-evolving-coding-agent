@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { conditions, experiment, groupMetrics } from '../features/transferExperiment'
+import { computed, nextTick, ref, watch } from 'vue'
+import { conditions, experiment, groupMetrics, type TransferTrial } from '../features/transferExperiment'
 import snapshotUrl from '../data/transferExperiment.json?url'
+import AppIcon from '../components/AppIcon.vue'
+import TransferOutcome from '../components/TransferOutcome.vue'
+import TransferUsageChart from '../components/TransferUsageChart.vue'
 import TransferRunDetails from '../components/TransferRunDetails.vue'
 
 const scope = ref(''), runCase = ref(''), runCondition = ref(''), expandedRun = ref<string | null>(null)
@@ -25,7 +28,6 @@ function onTabKeydown(event: KeyboardEvent, index: number) {
 const referenceCase = ref(experiment.cases.find(item => item.label.includes('分页'))?.id ?? experiment.cases[0]!.id)
 const referenceId = ref<string | null>(null)
 const metrics = computed(() => groupMetrics(scope.value || undefined))
-const maxMeanTokens = computed(() => Math.max(...metrics.value.map(group => group.meanRepairTokens ?? 0), 1))
 const selectedCase = computed(() => experiment.cases.find(item => item.id === referenceCase.value)!)
 const selectedReference = computed(() => selectedCase.value.references.find(item => item.id === (referenceId.value ?? selectedCase.value.manualReferenceId)))
 const filteredRuns = computed(() => experiment.trials.filter(run => (!runCase.value || run.caseId === runCase.value) && (!runCondition.value || run.condition === runCondition.value)))
@@ -39,17 +41,34 @@ const number = (value: number | null | undefined, decimals = 0) => value == null
 const conditionLabel = (condition: string) => conditions.find(item => item.id === condition)?.label ?? condition
 const caseLabels: Record<string, string> = { 'python-config-overlay': '配置覆盖', 'python-page-window': '分页窗口' }
 const caseLabel = (caseId: string) => caseLabels[caseId] ?? experiment.cases.find(item => item.id === caseId)?.label ?? caseId
-function delta(value: number | null | undefined) { return value == null ? '未记录' : `${value < 0 ? '−' : '+'}${Math.abs(value).toFixed(1)}%` }
+async function inspectRun(run: TransferTrial) {
+  activeTab.value = 'runs'
+  runCase.value = run.caseId
+  runCondition.value = run.condition
+  expandedRun.value = run.id
+  await nextTick()
+  const action = document.getElementById('trial-' + run.id)
+  action?.focus({ preventScroll: true })
+  action?.closest('tr')?.scrollIntoView?.({ block: 'start' })
+}
+async function returnToOverview(id: string) {
+  activeTab.value = 'overview'
+  await nextTick()
+  const cell = document.getElementById('outcome-' + id)
+  cell?.focus({ preventScroll: true })
+  cell?.scrollIntoView?.({ block: 'center' })
+}
 function toggleRun(id: string) { expandedRun.value = expandedRun.value === id ? null : id }
-watch([runCase, runCondition], () => { expandedRun.value = null })
+watch([runCase, runCondition], () => { expandedRun.value = null }, { flush: 'sync' })
 watch(referenceCase, () => { referenceId.value = null })
 </script>
 
 <template>
   <div class="transfer-page">
     <header class="transfer-heading">
-      <div><h1>经验迁移实验</h1><p>旧 bug 的修复经验，能帮助 Agent 修好相关的新 bug 吗？</p></div>
-      <a class="button secondary transfer-download" :href="snapshotUrl" download="experience-transfer-2026-12-01.json" data-testid="transfer-download">下载脱敏数据 <span aria-hidden="true">↓</span></a>
+      <h1>经验迁移实验</h1>
+      <p>修好一个 bug 后积累的经验，能帮 Agent 修好另一个相关的新 bug 吗？</p>
+      <a class="button secondary transfer-download" :href="snapshotUrl" download="experience-transfer-2026-12-01.json" data-testid="transfer-download"><AppIcon name="download" :size="17" />下载脱敏数据</a>
     </header>
 
     <div class="transfer-tabs" role="tablist" aria-label="实验结果章节">
@@ -57,49 +76,30 @@ watch(referenceCase, () => { referenceId.value = null })
     </div>
 
     <div id="transfer-panel-overview" v-show="activeTab === 'overview'" class="transfer-tab-panel" role="tabpanel" aria-labelledby="transfer-tab-overview" tabindex="0">
-    <section class="transfer-verdict" aria-labelledby="transfer-conclusion">
-      <div class="transfer-verdict-main">
-        <span class="transfer-snapshot">已完成的真实实验 · 2026-12-01 批次</span>
-        <h2 id="transfer-conclusion">本轮未观察到修复成功率提升</h2>
-        <p>三组均成功修复全部任务，加入经验后的修复 token 也未稳定减少。当前任务出现成功率上限，不能据此认定经验无用。</p>
-      </div>
-      <dl class="transfer-protocol-facts">
-        <div><dt>完整实验</dt><dd>18 <span>次运行</span></dd></div>
-        <div><dt>独立任务</dt><dd>2 <span>个 bug</span></dd></div>
-        <div><dt>每组重复</dt><dd>3 <span>次 / 任务</span></dd></div>
-      </dl>
-    </section>
+    <TransferOutcome :case-label="caseLabel" @inspect="inspectRun" />
 
     <section class="transfer-comparison" aria-labelledby="transfer-comparison-title" data-testid="transfer-comparison">
       <div class="transfer-section-heading">
-        <div><h2 id="transfer-comparison-title">同一任务，三种经验条件</h2><p>固定初始代码、模型与决策预算，比较修复结果和用量。</p></div>
+        <div><h2 id="transfer-comparison-title">三组修复对比</h2><p>代码、模型与决策预算相同。仅统计修复阶段。</p></div>
         <div class="transfer-scope" role="group" aria-label="比较任务范围">
           <button type="button" :aria-pressed="scope === ''" @click="scope = ''">全部任务</button>
           <button v-for="item in experiment.cases" :key="item.id" type="button" :aria-pressed="scope === item.id" @click="scope = item.id">{{ caseLabel(item.id) }}</button>
         </div>
       </div>
-      <div class="transfer-groups" aria-live="polite">
-        <article v-for="group in metrics" :key="group.condition" class="transfer-group" :class="`transfer-condition-${group.condition}`" data-testid="transfer-group">
-          <div class="transfer-group-name"><span class="transfer-condition-dot" aria-hidden="true"></span><h3>{{ conditionLabel(group.condition) }}</h3><span v-if="group.condition === 'none'" class="transfer-baseline-label">基线</span></div>
-          <p class="transfer-group-description">{{ group.condition === 'none' ? '不给历史经验' : group.condition === 'manual' ? '助手按合同提前预选一条' : '从同一冻结库自动排序选一条' }}</p>
-          <div class="transfer-rate"><strong data-testid="success-denominator">{{ group.passed }} / {{ group.runs }}</strong><span>成功修复</span><b>{{ group.runs ? number(group.passed / group.runs * 100) : '—' }}%</b></div>
-          <dl class="transfer-cost">
-            <div><dt>平均修复 token</dt><dd>{{ number(group.meanRepairTokens, 1) }}</dd></div>
-            <div class="transfer-token-track" aria-hidden="true"><span :style="{ width: `${(group.meanRepairTokens ?? 0) / maxMeanTokens * 100}%` }"></span></div>
-            <div class="transfer-delta"><dt>相对无经验</dt><dd :class="group.condition === 'none' ? '' : (group.repairDeltaPercent ?? 0) >= 0 ? 'transfer-cost-up' : 'transfer-cost-down'">{{ group.condition === 'none' ? '比较基线' : delta(group.repairDeltaPercent) }}</dd></div>
-          </dl>
-        </article>
-      </div>
+      <TransferUsageChart :groups="metrics" />
       <details class="transfer-more-metrics">
         <summary>更多指标<span>token 合计、决策轮数与耗时</span></summary>
         <div class="transfer-extra-table-wrap"><table class="transfer-extra-table"><caption class="transfer-sr-only">当前任务范围的补充指标</caption><thead><tr><th scope="col">经验条件</th><th scope="col">修复 token 合计</th><th scope="col">平均提取 token</th><th scope="col">平均决策轮数</th><th scope="col">平均总耗时</th></tr></thead><tbody><tr v-for="group in metrics" :key="group.condition"><th scope="row">{{ conditionLabel(group.condition) }}</th><td data-label="修复 token 合计">{{ number(group.repairTokensTotal) }}</td><td data-label="平均提取 token">{{ number(group.meanExtractionTokens, 1) }}</td><td data-label="平均决策轮数">{{ number(group.meanDecisions, 1) }} 轮</td><td data-label="平均总耗时">{{ number(group.meanSeconds, 1) }} 秒</td></tr></tbody></table></div>
       </details>
-      <div class="transfer-comparison-note"><strong>每个经验组分别：0 对获益，0 对受损，{{ pairedCount }} 对持平。</strong><p>助手预选、系统选择分别与同任务、同重复轮次的无经验组配对。成功要求目标和回归测试全部通过、数量一致且无跳过；分母保留全部运行。</p></div>
-      <p class="transfer-accounting">修复 token 不含修复后的经验提取；总耗时包含提取及独立终验。预选组的 manual 标签指助手代理，<strong>不是独立人类专家实验</strong>。</p>
+      <div class="transfer-comparison-note">
+        <strong>与无经验组配对比较，两种选取方式各有 {{ pairedCount }} 对持平，0 对获益，0 对受损。</strong>
+        <p>同一任务的同一次重复配为一对。目标测试和回归测试必须全部通过，数量一致且无跳过。所有运行都计入分母。</p>
+      </div>
+      <p class="transfer-accounting">总耗时包含经验提取和独立终验。预选经验由助手挑选，<strong>不是独立人类专家实验</strong>。</p>
     </section>
 
     <section class="transfer-study-design" aria-labelledby="transfer-design-title">
-      <div class="transfer-section-heading"><div><h2 id="transfer-design-title">先固定问题，再看结果</h2><p>两个任务都是新构造的受控小项目；原始缺陷和公开测试合同在运行前冻结。</p></div></div>
+      <div class="transfer-section-heading"><div><h2 id="transfer-design-title">实验任务与初始测试</h2><p>两个任务均为新构造的小项目。原始缺陷和公开测试在运行前已固定。</p></div></div>
       <div class="transfer-task-pair">
         <article v-for="item in experiment.cases" :key="item.id"><h3>{{ item.label }}</h3><p>{{ item.description }}</p><div><span class="transfer-original-failure">原始目标失败 <b>{{ item.baseline.targetFailed }}</b></span><span>原始回归通过 <b>{{ item.baseline.regressionPassed }}</b></span></div></article>
       </div>
@@ -134,13 +134,17 @@ watch(referenceCase, () => { referenceId.value = null })
 
     <div id="transfer-panel-runs" v-show="activeTab === 'runs'" class="transfer-tab-panel" role="tabpanel" aria-labelledby="transfer-tab-runs" tabindex="0">
     <section class="transfer-ledger" aria-labelledby="transfer-runs-title">
-      <div class="transfer-section-heading"><div><h2 id="transfer-runs-title">18 次真实运行</h2><p>按任务和条件筛选；展开一次运行，核对逐项测试和实际补丁。</p></div><span class="transfer-result-count" role="status">显示 {{ filteredRuns.length }} / {{ experiment.trials.length }} 次</span></div>
-      <div class="transfer-run-filters"><label for="transfer-run-case">任务<select id="transfer-run-case" v-model="runCase"><option value="">全部任务</option><option v-for="item in experiment.cases" :key="item.id" :value="item.id">{{ caseLabel(item.id) }}</option></select></label><label for="transfer-run-condition">经验条件<select id="transfer-run-condition" v-model="runCondition"><option value="">全部条件</option><option v-for="condition in conditions" :key="condition.id" :value="condition.id">{{ condition.label }}</option></select></label><p>筛选仅影响运行列表，不改变上方比较口径。</p></div>
+      <div class="transfer-section-heading"><div><h2 id="transfer-runs-title">18 次真实运行</h2><p>按任务和经验条件筛选，展开记录可核对测试与补丁。</p></div><span class="transfer-result-count" role="status">显示 {{ filteredRuns.length }} / {{ experiment.trials.length }} 次</span></div>
+      <div class="transfer-run-filters"><label for="transfer-run-case">任务<select id="transfer-run-case" v-model="runCase"><option value="">全部任务</option><option v-for="item in experiment.cases" :key="item.id" :value="item.id">{{ caseLabel(item.id) }}</option></select></label><label for="transfer-run-condition">经验条件<select id="transfer-run-condition" v-model="runCondition"><option value="">全部条件</option><option v-for="condition in conditions" :key="condition.id" :value="condition.id">{{ condition.label }}</option></select></label><p>筛选仅影响运行记录。</p></div>
       <div class="transfer-run-table-wrap">
         <table class="transfer-run-table"><caption class="transfer-sr-only">已完成的经验迁移实验运行记录</caption><thead><tr><th scope="col">任务 / 重复</th><th scope="col">经验条件</th><th scope="col">结果</th><th scope="col">修复 token</th><th scope="col">决策轮数</th><th scope="col">总耗时</th><th scope="col">证据</th></tr></thead><tbody>
           <template v-for="run in filteredRuns" :key="run.id">
-            <tr data-testid="transfer-run-row" :class="{ 'transfer-expanded-row': expandedRun === run.id }"><th scope="row"><span>{{ caseLabel(run.caseId) }}</span><small>第 {{ run.repetition }} 次</small></th><td data-label="经验条件">{{ conditionLabel(run.condition) }}</td><td data-label="结果"><span :class="run.outcome === 'passed' ? 'transfer-run-success' : 'transfer-run-failure'">{{ run.outcome === 'passed' ? '通过' : '未通过' }}</span></td><td data-label="修复 token">{{ number(run.repairTokens) }}</td><td data-label="决策轮数">{{ number(run.decisions) }}</td><td data-label="总耗时">{{ number(run.elapsedMs == null ? null : run.elapsedMs / 1000, 1) }} 秒</td><td class="transfer-run-action"><button type="button" :aria-expanded="expandedRun === run.id" :aria-controls="`transfer-detail-${run.id}`" :aria-label="`${expandedRun === run.id ? '收起' : '展开'}${caseLabel(run.caseId)}${conditionLabel(run.condition)}第${run.repetition}次运行证据`" @click="toggleRun(run.id)">{{ expandedRun === run.id ? '收起' : '查看证据' }} <span aria-hidden="true">{{ expandedRun === run.id ? '−' : '+' }}</span></button></td></tr>
-            <tr v-if="expandedRun === run.id" class="transfer-detail-row"><td colspan="7"><TransferRunDetails :id="`transfer-detail-${run.id}`" :run="run" /></td></tr>
+            <tr data-testid="transfer-run-row" :class="{ 'transfer-expanded-row': expandedRun === run.id }"><th scope="row"><span>{{ caseLabel(run.caseId) }}</span><small>第 {{ run.repetition }} 次</small></th><td data-label="经验条件">{{ conditionLabel(run.condition) }}</td><td data-label="结果"><span :class="run.outcome === 'passed' ? 'transfer-run-success' : 'transfer-run-failure'">{{ run.outcome === 'passed' ? '通过' : '未通过' }}</span></td><td data-label="修复 token">{{ number(run.repairTokens) }}</td><td data-label="决策轮数">{{ number(run.decisions) }}</td><td data-label="总耗时">{{ number(run.elapsedMs == null ? null : run.elapsedMs / 1000, 1) }} 秒</td><td class="transfer-run-action"><button :id="'trial-' + run.id" type="button" :aria-expanded="expandedRun === run.id" :aria-controls="`transfer-detail-${run.id}`" :aria-label="`${expandedRun === run.id ? '收起' : '展开'}${caseLabel(run.caseId)}${conditionLabel(run.condition)}第${run.repetition}次运行证据`" @click="toggleRun(run.id)">{{ expandedRun === run.id ? '收起' : '查看证据' }} <span aria-hidden="true">{{ expandedRun === run.id ? '−' : '+' }}</span></button></td></tr>
+            <tr v-if="expandedRun === run.id" class="transfer-detail-row">
+              <td colspan="7">
+                <TransferRunDetails :id="'transfer-detail-' + run.id" :run="run" @overview="returnToOverview(run.id)" />
+              </td>
+            </tr>
           </template>
         </tbody></table>
       </div>
@@ -160,62 +164,27 @@ watch(referenceCase, () => { referenceId.value = null })
 </template>
 
 <style scoped>
-.transfer-page { display: grid; gap: 32px; min-width: 0; font-size: 14px; line-height: 1.75; }
-.transfer-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
-.transfer-heading h1 { font-size: 30px; line-height: 1.4; letter-spacing: -.5px; }
-.transfer-heading p { color: var(--muted); margin-top: 8px; font-size: 14px; }
-.transfer-download { flex-shrink: 0; font-size: 14px; }
-.transfer-download > span { font-size: 18px; }
-.transfer-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); min-width: 0; overflow-x: auto; scrollbar-width: thin; }
-.transfer-tabs > button { position: relative; display: flex; align-items: center; gap: 8px; flex: 0 0 auto; min-height: 52px; padding: 12px 22px; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); font-size: 14px; white-space: nowrap; }
-.transfer-tabs > button:first-child { padding-left: 0; padding-right: 26px; }
-.transfer-tabs > button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.transfer-page { display: grid; gap: 24px; min-width: 0; font-size: 14px; line-height: 1.75; }
+.transfer-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 16px; align-items: center; }
+.transfer-heading h1 { font-size: 29px; }
+.transfer-heading p { color: var(--muted); line-height: 1.7; }
+.transfer-download { grid-area: 1 / 2 / 3 / 3; }
+.transfer-tabs { display: flex; gap: 32px; border-bottom: 1px solid var(--line); min-width: 0; margin-top: -4px; }
+.transfer-tabs > button { display: flex; align-items: center; gap: 8px; padding: 12px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font-size: 15px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
 .transfer-tabs > button:hover { color: var(--ink); }
-.transfer-tabs > button:focus-visible { outline-offset: -4px; }
-.transfer-tab-count { color: var(--muted); font-size: 12px; font-weight: 400; }
-.transfer-tab-panel { display: grid; gap: 40px; min-width: 0; }
-.transfer-comparison,.transfer-references,.transfer-ledger { min-width: 0; padding: 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
-.transfer-verdict { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center; padding: 4px 0 32px; border-bottom: 1px solid var(--line); }
-.transfer-snapshot { color: var(--muted); font-size: 12px; }
-.transfer-verdict h2 { font-size: 24px; line-height: 1.5; margin: 12px 0; letter-spacing: -.3px; }
-.transfer-verdict p { max-width: 62ch; font-size: 14px; color: var(--muted); line-height: 1.9; }
-.transfer-protocol-facts { display: grid; grid-template-columns: repeat(3, auto); gap: 28px; margin: 0; }
-.transfer-protocol-facts dt { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
-.transfer-protocol-facts dd { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.transfer-protocol-facts dd span { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 4px; }
-.transfer-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 28px; }
+.transfer-tabs > button[aria-selected=true] { color: var(--accent); border-bottom-color: currentColor; }
+.transfer-tabs > button:focus-visible { outline-offset: -3px; }
+.transfer-tab-count { padding: 0 7px; background: var(--hover); border-radius: 8px; font-size: 12px; }
+.transfer-tab-panel { display: grid; gap: 24px; min-width: 0; }
+.transfer-comparison,.transfer-references,.transfer-ledger,.transfer-study-design,.transfer-context-grid,.transfer-limitations { min-width: 0; padding: 28px 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--panel-shadow); }
+.transfer-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 24px; }
 .transfer-section-heading h2,.transfer-context h2,.transfer-limitations h2 { font-size: 20px; line-height: 1.5; }
-.transfer-section-heading p { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.transfer-section-heading p { margin-top: 5px; font-size: 13px; color: var(--muted); }
 .transfer-scope,.transfer-reference-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--surface-soft); border-radius: 7px; }
 .transfer-scope button,.transfer-reference-tabs button { background: transparent; color: var(--muted); padding: 8px 14px; min-height: 40px; border-radius: 5px; font-size: 13px; white-space: nowrap; }
 .transfer-scope button[aria-pressed=true],.transfer-reference-tabs button[aria-pressed=true] { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: 0 1px 3px var(--line); }
 .transfer-scope button:hover,.transfer-reference-tabs button:hover { color: var(--accent); }
-.transfer-groups { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
-.transfer-group { min-width: 0; padding: 0 32px; --group-color: var(--muted); }
-.transfer-group:first-child { padding-left: 0; }
-.transfer-group:last-child { padding-right: 0; }
-.transfer-group.transfer-condition-manual { --group-color: var(--accent); }
-.transfer-group + .transfer-group { border-left: 1px solid var(--line); }
-.transfer-group-name { display: flex; align-items: center; gap: 10px; }
-.transfer-group-name h3 { font-size: 16px; }
-.transfer-condition-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--group-color); }
-.transfer-baseline-label { font-size: 12px; color: var(--muted); margin-left: auto; }
-.transfer-group-description { font-size: 12px; line-height: 1.7; color: var(--muted); min-height: 42px; margin-top: 8px; }
-.transfer-rate { display: flex; align-items: baseline; gap: 12px; margin: 16px 0 24px; font-variant-numeric: tabular-nums; }
-.transfer-rate strong { font-size: 34px; line-height: 1.4; letter-spacing: -.6px; white-space: nowrap; }
-.transfer-rate span { font-size: 12px; color: var(--muted); }
-.transfer-rate b { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--muted); }
-.transfer-cost { margin: 0; font-size: 13px; }
-.transfer-cost > div:not(.transfer-token-track) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.transfer-cost dt { color: var(--muted); }
-.transfer-cost dd { margin: 0; font-variant-numeric: tabular-nums; }
-.transfer-cost > div:first-child { display: block; }
-.transfer-cost > div:first-child dd { font-size: 24px; font-weight: 600; margin-top: 8px; }
-.transfer-token-track { height: 6px; border-radius: 3px; overflow: hidden; background: var(--surface-soft); margin: 12px 0 14px; }
-.transfer-token-track span { display: block; height: 100%; background: var(--group-color); border-radius: inherit; }
-.transfer-cost-up { color: var(--warning); font-weight: 600; }
-.transfer-cost-down { color: var(--success); font-weight: 600; }
-.transfer-more-metrics { margin-top: 28px; border-block: 1px solid var(--line); }
+.transfer-more-metrics { margin-top: 20px; border-block: 1px solid var(--line); }
 .transfer-more-metrics summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; padding: 16px 0; color: var(--accent); font-size: 14px; }
 .transfer-more-metrics summary::before { content: '+'; width: 12px; }
 .transfer-more-metrics[open] summary::before { content: '−'; }
@@ -227,11 +196,11 @@ watch(referenceCase, () => { referenceId.value = null })
 .transfer-extra-table th:first-child { padding-left: 0; }
 .transfer-extra-table tbody th { font-weight: 500; }
 .transfer-extra-table tr:last-child td,.transfer-extra-table tr:last-child th { border-bottom: 0; }
-.transfer-comparison-note { font-size: 13px; margin-top: 24px; line-height: 1.9; }
-.transfer-comparison-note strong { font-weight: 500; }
-.transfer-comparison-note p { margin-top: 8px; color: var(--muted); max-width: 100ch; }
+.transfer-comparison-note { font-size: 13px; margin-top: 16px; line-height: 1.9; }
+.transfer-comparison-note strong { font-weight: 600; }
+.transfer-comparison-note p { margin-top: 4px; color: var(--muted); max-width: 100ch; }
 .transfer-accounting { font-size: 12px; line-height: 1.9; color: var(--muted); }
-.transfer-comparison > .transfer-accounting { margin-top: 12px; }
+.transfer-comparison > .transfer-accounting { margin-top: 4px; }
 .transfer-accounting strong { font-weight: 500; color: var(--ink); }
 .transfer-task-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 40px; }
 .transfer-task-pair h3 { font-size: 16px; line-height: 1.7; }
@@ -301,20 +270,14 @@ watch(referenceCase, () => { referenceId.value = null })
 .transfer-followup > p { margin-top: 20px; color: var(--muted); font-size: 14px; line-height: 1.9; }
 .transfer-followup-baseline { display: flex; flex-wrap: wrap; gap: 28px; margin: 24px 0; color: var(--muted); font-size: 13px; }
 .transfer-followup-baseline b { font-size: 26px; color: var(--ink); margin-right: 8px; }
-.transfer-limitations { border-top: 1px solid var(--line); padding-top: 32px; }
+.transfer-expanded-row { scroll-margin-block-start: 24px; }
 .transfer-limitations ul { display: grid; gap: 12px; padding-left: 20px; margin: 24px 0 32px; color: var(--muted); font-size: 14px; line-height: 1.9; max-width: 100ch; }
 .transfer-limitations h3 { font-size: 16px; }
 .transfer-source-links { display: flex; flex-wrap: wrap; gap: 16px 28px; margin: 20px 0; font-size: 14px; }
 .transfer-limitations > p { color: var(--muted); font-size: 12px; line-height: 1.9; }
 .transfer-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 1050px) {
-  .transfer-verdict { grid-template-columns: minmax(0,1fr); gap: 24px; }
-  .transfer-protocol-facts { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .transfer-protocol-facts dd span { display: inline; margin-left: 8px; }
   .transfer-section-heading { flex-wrap: wrap; }
-  .transfer-group { padding-inline: 24px; }
-  .transfer-rate { flex-wrap: wrap; gap: 6px 12px; }
-  .transfer-rate b { display: none; }
 }
 @media (max-width: 800px) {
   .transfer-reference-body,.transfer-context-grid { grid-template-columns: minmax(0,1fr); }
@@ -323,34 +286,18 @@ watch(referenceCase, () => { referenceId.value = null })
   .transfer-run-table th,.transfer-run-table td { padding-inline: 10px; }
 }
 @media (max-width: 680px) {
-  .transfer-page { gap: 24px; }
-  .transfer-heading { align-items: flex-start; flex-direction: column; gap: 20px; }
-  .transfer-heading h1 { font-size: 27px; }
-  .transfer-heading p { font-size: 14px; }
-  .transfer-download { min-height: 40px; padding: 8px 14px; font-size: 13px; }
-  .transfer-tabs { gap: 0; }
-  .transfer-tabs > button { padding-inline: 16px; }
-  .transfer-tabs > button:first-child { padding-right: 20px; }
-  .transfer-tab-panel { gap: 32px; }
-  .transfer-comparison,.transfer-references,.transfer-ledger { padding: 24px 20px; }
-  .transfer-verdict { padding: 0 0 28px; gap: 24px; }
-  .transfer-verdict h2 { font-size: 22px; }
-  .transfer-protocol-facts { gap: 16px; }
-  .transfer-protocol-facts dd { font-size: 25px; }
-  .transfer-protocol-facts dd span { display: block; margin-left: 0; }
-  .transfer-section-heading { margin-bottom: 24px; gap: 20px; }
+  .transfer-page,.transfer-tab-panel { gap: 16px; }
+  .transfer-heading { gap: 8px; }
+  .transfer-heading h1 { font-size: 26px; }
+  .transfer-heading p { grid-column: 1 / -1; }
+  .transfer-download { grid-row: 1; min-height: 40px; padding: 8px 12px; font-size: 13px; }
+  .transfer-tabs { justify-content: space-between; gap: 8px; }
+  .transfer-tabs > button { font-size: 14px; }
+  .transfer-comparison,.transfer-references,.transfer-ledger,.transfer-study-design,.transfer-context-grid,.transfer-limitations { padding: 20px 16px; }
+  .transfer-section-heading { margin-bottom: 18px; gap: 14px; }
   .transfer-section-heading h2,.transfer-context h2,.transfer-limitations h2 { font-size: 20px; }
   .transfer-scope { width: 100%; }
   .transfer-scope button { flex: 1; padding-inline: 8px; font-size: 12px; }
-  .transfer-groups { grid-template-columns: minmax(0,1fr); gap: 28px; }
-  .transfer-group,.transfer-group:first-child,.transfer-group:last-child { padding: 0; }
-  .transfer-group + .transfer-group { border-left: 0; border-top: 1px solid var(--line); padding-top: 28px; }
-  .transfer-group-description { min-height: auto; }
-  .transfer-rate { flex-wrap: nowrap; margin: 18px 0; }
-  .transfer-rate strong { font-size: 32px; }
-  .transfer-rate b { display: block; }
-  .transfer-cost > div:first-child { display: flex; }
-  .transfer-cost > div:first-child dd { margin-top: 0; font-size: 23px; }
   .transfer-more-metrics summary > span { display: block; flex-basis: 100%; padding-left: 22px; }
   .transfer-extra-table,.transfer-extra-table tbody { display: block; }
   .transfer-extra-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -382,11 +329,13 @@ watch(referenceCase, () => { referenceId.value = null })
   .transfer-followup-baseline { gap: 20px; }
 }
 @media (max-width: 520px) {
-  .transfer-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); overflow: visible; }
+  .transfer-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) minmax(0,1.2fr); gap: 2px; }
   .transfer-tabs > button,.transfer-tabs > button:first-child { justify-content: center; min-height: 48px; padding: 8px 2px; font-size: 13px; }
   .transfer-tab-count { display: none; }
 }
 @media (max-width: 360px) {
+  .transfer-heading h1 { font-size: 22px; }
+  .transfer-download { font-size: 12px; gap: 4px; padding-inline: 7px; }
   .transfer-tabs > button,.transfer-tabs > button:first-child { font-size: 12px; }
 }
 </style>

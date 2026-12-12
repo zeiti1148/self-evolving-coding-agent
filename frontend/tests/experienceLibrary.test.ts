@@ -25,6 +25,45 @@ async function setup(api=client(),parent=false){
   await flushPromises();return{wrapper,api,router}
 }
 describe('searchable knowledge catalog',()=>{
+  it('keeps applied filters visible when their controls collapse and clears them in the URL',async()=>{
+    const api=client()
+    vi.mocked(api.getExperienceLibrary!).mockResolvedValue({...structuredClone(data),
+      facets:{languages:[{value:'java',label:'Java',count:1}],repositories:[],error_types:[],tags:[]}})
+    const {wrapper,router}=await setup(api)
+    try {
+      const toggle=wrapper.get('[aria-controls="catalog-facets"]')
+      expect(toggle.attributes('aria-expanded')).toBe('false')
+      await toggle.trigger('click')
+      expect(toggle.attributes('aria-expanded')).toBe('true')
+      expect(wrapper.get<HTMLElement>('#catalog-facets').element.style.display).not.toBe('none')
+      await wrapper.get('[aria-label="按语言筛选"]').setValue('java')
+      await flushPromises()
+      expect(router.currentRoute.value.query.language).toBe('java')
+      expect(api.getExperienceLibrary).toHaveBeenLastCalledWith(expect.objectContaining({language:'java'}),expect.any(AbortSignal))
+      await toggle.trigger('click')
+      expect(toggle.attributes('aria-expanded')).toBe('false')
+      expect(wrapper.get<HTMLElement>('#catalog-facets').element.style.display).toBe('none')
+      expect(toggle.text()).toContain('1 项已生效')
+      await wrapper.findAll('button').find(b=>b.text()==='清除筛选')!.trigger('click')
+      await flushPromises()
+      expect(router.currentRoute.value.query.language).toBeUndefined()
+      expect(toggle.text()).toBe('筛选')
+    } finally { wrapper.unmount() }
+  })
+  it('does not display empty results or zero counts when the first request fails',async()=>{
+    const api=client()
+    vi.mocked(api.getExperienceLibrary!).mockRejectedValueOnce(new Error('目录不可用'))
+    const {wrapper}=await setup(api)
+    try {
+      expect(wrapper.get('[role="alert"]').text()).toContain('目录不可用')
+      expect(wrapper.find('.catalog-empty').exists()).toBe(false)
+      expect(wrapper.text()).not.toContain('共 0 条')
+      await wrapper.get('[role="alert"] button').trigger('click')
+      await flushPromises()
+      expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+      expect(wrapper.findAll('[data-testid="knowledge-row"]')).toHaveLength(1)
+    } finally { wrapper.unmount() }
+  })
   it('switches recovery identity when a normal card deep link changes in the same page',async()=>{
     const api=client(),second={...structuredClone(data.items[0]!),id:ids[1]!,summary:'保持父类优先级顺序',title:'继承顺序修复',
       source_ids:[ids[1]!],source_count:1,sources:[{...sources[1]!,task_summary:'继承顺序修复'}]}

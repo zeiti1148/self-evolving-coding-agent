@@ -3,6 +3,46 @@ import { describe, expect, it } from 'vitest'
 import TransferExperimentView from '../src/views/TransferExperimentView.vue'
 
 describe('completed experience transfer experiment', () => {
+  it('opens a specific repeat from the outcome grid and keeps the comparison scope independent', async () => {
+    const wrapper = mount(TransferExperimentView, { attachTo: document.body })
+    try {
+      const cells = wrapper.findAll('.trial-grid button')
+      expect(cells).toHaveLength(18)
+      const cell = wrapper.get('button[aria-label="分页窗口，助手预选，第 2 次，通过，查看证据"]')
+      await cell.trigger('click')
+      await wrapper.vm.$nextTick()
+      expect(wrapper.get('#transfer-tab-runs').attributes('aria-selected')).toBe('true')
+      expect(wrapper.get<HTMLSelectElement>('#transfer-run-case').element.value).toBe('python-page-window')
+      expect(wrapper.get<HTMLSelectElement>('#transfer-run-condition').element.value).toBe('manual')
+      const rows = wrapper.findAll('[data-testid="transfer-run-row"]')
+      expect(rows).toHaveLength(3)
+      expect(rows[1]!.get('button').attributes('aria-expanded')).toBe('true')
+      expect(document.activeElement).toBe(rows[1]!.get('button').element)
+      expect(wrapper.get('[data-testid="transfer-run-diff"]').text()).toContain('positions.py')
+      expect(wrapper.get('.transfer-reference-receipt summary').text()).toContain('分别检查集合状态与下标边界')
+      const testList = wrapper.get<HTMLDetailsElement>('.transfer-test-list')
+      expect(testList.element.open).toBe(false)
+      expect(testList.get('summary').text()).toContain('20 项')
+      await testList.get('summary').trigger('click')
+      expect(testList.element.open).toBe(true)
+      await wrapper.get('.transfer-overview-return').trigger('click')
+      expect(document.activeElement).toBe(cell.element)
+      expect(wrapper.get('[data-testid="success-denominator"]').text()).toBe('6 / 6')
+    } finally { wrapper.unmount() }
+  })
+
+  it('uses the same scale across tasks and retains numeric values alongside the chart', async () => {
+    const wrapper = mount(TransferExperimentView)
+    const ticks = () => wrapper.get('.usage-ticks').text()
+    const all = ticks()
+    expect(all).toMatch(/^0.*40,000$/)
+    expect(wrapper.get('[data-testid="transfer-group"]').text()).toContain('34,543.2')
+    await wrapper.findAll('.transfer-scope button')[1]!.trigger('click')
+    expect(ticks()).toBe(all)
+    expect(wrapper.get('[data-testid="transfer-group"]').text()).toContain('31,034.3')
+    wrapper.unmount()
+  })
+
   it('reports the negative result with full denominators and changes comparison scope', async () => {
     const wrapper = mount(TransferExperimentView)
     expect(wrapper.get('h1').text()).toBe('经验迁移实验')
