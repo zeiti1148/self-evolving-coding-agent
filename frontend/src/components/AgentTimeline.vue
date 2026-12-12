@@ -41,13 +41,15 @@ watch(() => props.status, () => { if (!active()) { clearTimeout(timer); void loa
 onBeforeUnmount(() => { version++; clearTimeout(timer); controller?.abort() })
 </script>
 <template>
-  <section v-if="api.getAgentEvents" class="panel agent-timeline" aria-label="角色协作过程">
+  <p v-if="api.getAgentEvents && !events.length && !error" class="role-note">
+    {{ loading ? '正在读取角色过程…' : '暂无角色事件，工具调用见下方执行过程。' }}
+  </p>
+  <section v-else-if="api.getAgentEvents" class="panel agent-timeline" aria-label="角色协作过程">
     <div class="panel-heading"><h2>角色协作过程</h2><span class="text-muted">{{ mock ? '浏览器演示数据' : '已持久化的角色事实' }}</span></div>
     <div class="result-body">
       <p class="field-hint">角色共用任务预算。复核通过后才应用修改，修复是否成功以程序最终测试为准。</p>
       <p v-if="error" class="error-notice" role="alert">{{ error }} <button class="text-button" :disabled="loading" @click="load">重新读取</button></p>
       <p v-if="loading" class="text-muted" role="status">{{ events.length ? '正在更新角色过程，已读取事件保留显示…' : '正在读取角色过程…' }}</p>
-      <p v-if="!events.length && !loading && !error" class="text-muted">暂无角色事件。工具调用过程见下方执行步骤。</p>
       <ol v-if="events.length" class="agent-events"><li v-for="event in events" :key="event.event_id" data-testid="agent-event">
         <div class="agent-event-heading"><strong>{{ labels[event.role] }}</strong><span :class="event.status === 'failed' ? 'text-warning' : 'text-muted'">{{ statuses[event.status] }}</span><time>{{ new Date(event.created_at).toLocaleTimeString('zh-CN') }}</time></div>
         <p>{{ event.summary }}</p><small v-if="event.status !== 'started' && event.role !== 'coordinator'" class="text-muted">{{ event.usage.elapsed_ms }} 毫秒 · {{ event.usage.reported_tokens == null ? '用量未报告' : `${event.usage.reported_tokens} 个词元` }}</small>
@@ -56,3 +58,6 @@ onBeforeUnmount(() => { version++; clearTimeout(timer); controller?.abort() })
     </div>
   </section>
 </template>
+<style scoped>
+.role-note { font-size: 13px; color: var(--muted); padding-inline-start: 4px; margin-block: -6px; }
+</style>

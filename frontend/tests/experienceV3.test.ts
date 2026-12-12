@@ -110,6 +110,7 @@ describe('V3 role and publication flows', () => {
       expect(wrapper.text()).not.toContain('正在读取角色过程')
       await wrapper.get('button').trigger('click'); await flushPromises()
       expect(wrapper.text()).toContain('暂无角色事件')
+      expect(wrapper.find('.agent-timeline').exists()).toBe(false)
       expect(wrapper.find('[role="alert"]').exists()).toBe(false)
     } finally { wrapper.unmount() }
   })

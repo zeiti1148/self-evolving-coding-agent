@@ -42,6 +42,28 @@ describe('uploaded project tasks',()=>{
     expect(wrapper.emitted('ready')!.at(-1)).toEqual([expect.objectContaining({id:'new-config'})])
     wrapper.unmount()
   })
+  it('keeps the uploaded file when switching sources and requires reimport after changing the project root', async () => {
+    const api = baseApi()
+    api.uploadProject = vi.fn().mockResolvedValue(project)
+    const { wrapper } = await setup(api)
+    try {
+      const input = wrapper.get('input[type=file]')
+      Object.defineProperty(input.element, 'files', { value: [new File(['zip'], 'checkout.zip')] })
+      await input.trigger('change')
+      await wrapper.findAll('button').find(button => button.text() === '导入项目')!.trigger('click')
+      await flushPromises()
+      await wrapper.get('#project-mode').setValue('registered')
+      expect(wrapper.text()).not.toContain(project.repository_id)
+      await wrapper.get('#project-mode').setValue('upload')
+      expect(wrapper.text()).toContain('checkout.zip')
+      expect(wrapper.text()).toContain(project.repository_id)
+      expect(wrapper.get('button[type=submit]').attributes('disabled')).toBeUndefined()
+      await wrapper.get('input[id$="-root"]').setValue('other-project')
+      expect(wrapper.get('button[type=submit]').attributes('disabled')).toBeDefined()
+      expect(wrapper.text()).not.toContain(project.repository_id)
+      expect(api.uploadProject).toHaveBeenCalledTimes(1)
+    } finally { wrapper.unmount() }
+  })
   it('submits an uploaded project through the regular task workflow',async()=>{
     const api=baseApi();api.uploadProject=vi.fn();api.createTask=vi.fn().mockResolvedValue({task_id:id,status:'pending',created_at:'2026-11-15T00:00:00Z'})
     const {wrapper,router}=await setup(api)
